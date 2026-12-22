@@ -624,6 +624,37 @@ function manejarMensajeRed(message){
       if(other)mostrarEmote(other.avatar,event.emote);
     }
     applyingRemote=false;
+  }else if(message.type==='voice-offer'){
+    // Recibir oferta WebRTC de otro jugador
+    if(voiceEnabled){
+      const player=remotePlayers.get(message.fromId);
+      handleOffer(message.fromId,player?player.name:'Jugador',message.offer);
+    }
+  }else if(message.type==='voice-answer'){
+    // Recibir respuesta WebRTC
+    if(voiceEnabled){
+      handleAnswer(message.fromId,message.answer);
+    }
+  }else if(message.type==='voice-ice-candidate'){
+    // Recibir candidato ICE
+    if(voiceEnabled){
+      handleIceCandidate(message.fromId,message.candidate);
+    }
+  }else if(message.type==='voice-enabled'){
+    // Otro jugador activó su voz
+    if(voiceEnabled){
+      createOffer(message.fromId,remotePlayers.get(message.fromId)?.name||'Jugador');
+    }
+  }else if(message.type==='voice-disabled'){
+    // Otro jugador desactivó su voz
+    closePeerConnection(message.fromId);
+  }else if(message.type==='voice-speaking'){
+    // Otro jugador está hablando
+    const player=remotePlayers.get(message.fromId);
+    if(player){
+      player.speaking=message.speaking;
+      // TODO: Agregar indicador visual sobre el avatar
+    }
   }
 }
 
@@ -1119,3 +1150,271 @@ document.addEventListener('keydown', (e) => {
 updateMusicControl();
 console.log('🎄 Sistema de villancicos navideños inicializado con', christmasSongs.length, 'canciones');
 console.log('💡 Reemplaza los archivos en /canciones/ con villancicos navideños colombianos');
+
+
+// ============================================
+// SISTEMA DE CHAT DE VOZ EN TIEMPO REAL
+// ============================================
+const voiceControl = document.getElementById('voiceControl');
+const voiceIcon = document.getElementById('voiceIcon');
+const voiceStatus = document.getElementById('voiceStatus');
+
+let voiceEnabled = false;
+let localStream = null;
+let peerConnections = new Map(); // Map de conexiones WebRTC por jugador
+let audioContext = null;
+let analyser = null;
+
+// Configuración de WebRTC
+const rtcConfiguration = {
+  iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' }
+  ]
+};
+
+// Inicializar micrófono
+async function initMicrophone() {
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({ 
+      audio: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true
+      }, 
+      video: false 
+    });
+    
+    // Crear analizador de audio para detectar cuando habla
+    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    analyser = audioContext.createAnalyser();
+    const source = audioContext.createMediaStreamSource(localStream);
+    source.connect(analyser);
+    analyser.fftSize = 256;
+    
+    console.log('🎤 Micrófono inicializado correctamente');
+    return true;
+  } catch (error) {
+    console.error('❌ Error al acceder al micrófono:', error);
+    msg('No se pudo acceder al micrófono. Verifica los permisos.', 3000);
+    return false;
+  }
+}
+
+// Detener micrófono
+function stopMicrophone() {
+  if (localStream) {
+    localStream.getTracks().forEach(track => track.stop());
+    localStream = null;
+  }
+  if (audioContext) {
+    audioContext.close();
+    audioContext = null;
+  }
+}
+
+// Crear conexión WebRTC con un peer
+async function createPeerConnection(peerId, playerName) {
+  if (peerConnections.has(peerId)) {
+    return peerConnections.get(peerId);
+  }
+  
+  const pc = new RTCPeerConnection(rtcConfiguration);
+  peerConnections.set(peerId, pc);
+  
+  // Agregar stream local al peer
+  if (localStream) {
+    localStream.getTracks().forEach(track => {
+      pc.addTrack(track, localStream);
+    });
+  }
+  
+  // Recibir stream remoto
+  pc.ontrack = (event) => {
+    console.log('🔊 Recibiendo audio de:', playerName);
+    const remoteAudio = new Audio();
+    remoteAudio.srcObject = event.streams[0];
+    remoteAudio.play().catch(e => console.error('Error reproduciendo audio:', e));
+    
+    // Guardar referencia para control de volumen
+    pc.remoteAudio = remoteAudio;
+  };
+  
+  // Manejar candidatos ICE
+  pc.onicecandidate = (event) => {
+    if (event.candidate) {
+      enviarRed({
+        type: 'voice-ice-candidate',
+        targetId: peerId,
+        candidate: event.candidate
+      });
+    }
+  };
+  
+  // Detectar desconexión
+  pc.onconnectionstatechange = () => {
+    console.log('Estado conexión con', playerName, ':', pc.connectionState);
+    if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
+      closePeerConnection(peerId);
+    }
+  };
+  
+  return pc;
+}
+
+// Cerrar conexión WebRTC
+function closePeerConnection(peerId) {
+  const pc = peerConnections.get(peerId);
+  if (pc) {
+    if (pc.remoteAudio) {
+      pc.remoteAudio.pause();
+      pc.remoteAudio.srcObject = null;
+    }
+    pc.close();
+    peerConnections.delete(peerId);
+    console.log('🔇 Conexión de voz cerrada con:', peerId);
+  }
+}
+
+// Crear oferta para conectar con un peer
+async function createOffer(peerId, playerName) {
+  const pc = await createPeerConnection(peerId, playerName);
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  
+  enviarRed({
+    type: 'voice-offer',
+    targetId: peerId,
+    offer: offer
+  });
+}
+
+// Manejar oferta recibida
+async function handleOffer(fromId, fromName, offer) {
+  const pc = await createPeerConnection(fromId, fromName);
+  await pc.setRemoteDescription(new RTCSessionDescription(offer));
+  const answer = await pc.createAnswer();
+  await pc.setLocalDescription(answer);
+  
+  enviarRed({
+    type: 'voice-answer',
+    targetId: fromId,
+    answer: answer
+  });
+}
+
+// Manejar respuesta recibida
+async function handleAnswer(fromId, answer) {
+  const pc = peerConnections.get(fromId);
+  if (pc) {
+    await pc.setRemoteDescription(new RTCSessionDescription(answer));
+  }
+}
+
+// Manejar candidato ICE recibido
+async function handleIceCandidate(fromId, candidate) {
+  const pc = peerConnections.get(fromId);
+  if (pc) {
+    await pc.addIceCandidate(new RTCIceCandidate(candidate));
+  }
+}
+
+// Toggle de chat de voz
+async function toggleVoice() {
+  voiceEnabled = !voiceEnabled;
+  
+  if (voiceEnabled) {
+    // Activar micrófono
+    const success = await initMicrophone();
+    if (!success) {
+      voiceEnabled = false;
+      return;
+    }
+    
+    voiceControl.classList.add('active');
+    voiceControl.classList.remove('muted');
+    voiceIcon.textContent = '🎤';
+    voiceStatus.textContent = 'Activo';
+    
+    // Notificar a todos que activamos voz
+    enviarRed({ type: 'voice-enabled' });
+    
+    // Conectar con todos los jugadores remotos
+    remotePlayers.forEach((player, id) => {
+      createOffer(id, player.name);
+    });
+    
+    msg('Chat de voz activado 🎤', 2000);
+    console.log('🎤 Chat de voz activado');
+  } else {
+    // Desactivar micrófono
+    stopMicrophone();
+    
+    // Cerrar todas las conexiones
+    peerConnections.forEach((pc, peerId) => {
+      closePeerConnection(peerId);
+    });
+    
+    voiceControl.classList.remove('active');
+    voiceControl.classList.add('muted');
+    voiceIcon.textContent = '🔇';
+    voiceStatus.textContent = 'Desactivado';
+    
+    // Notificar que desactivamos voz
+    enviarRed({ type: 'voice-disabled' });
+    
+    msg('Chat de voz desactivado 🔇', 2000);
+    console.log('🔇 Chat de voz desactivado');
+  }
+}
+
+// Click en control de voz
+voiceControl.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (!currentRoom) {
+    msg('Únete a una sala para usar el chat de voz', 2500);
+    return;
+  }
+  toggleVoice();
+});
+
+// Detectar cuando un jugador habla (visualización)
+function detectSpeaking() {
+  if (!voiceEnabled || !analyser) return;
+  
+  const dataArray = new Uint8Array(analyser.frequencyBinCount);
+  analyser.getByteFrequencyData(dataArray);
+  
+  // Calcular nivel de audio promedio
+  const average = dataArray.reduce((a, b) => a + b) / dataArray.length;
+  
+  // Si está hablando (threshold de 30)
+  if (average > 30) {
+    // Enviar evento de que estás hablando
+    if (!avatar.userData.speaking) {
+      avatar.userData.speaking = true;
+      enviarRed({ type: 'voice-speaking', speaking: true });
+    }
+  } else {
+    if (avatar.userData.speaking) {
+      avatar.userData.speaking = false;
+      enviarRed({ type: 'voice-speaking', speaking: false });
+    }
+  }
+  
+  requestAnimationFrame(detectSpeaking);
+}
+
+// Iniciar detección de voz cuando se active
+voiceControl.addEventListener('click', () => {
+  if (voiceEnabled) {
+    detectSpeaking();
+  }
+});
+
+// Inicializar estado visual
+voiceControl.classList.add('muted');
+voiceIcon.textContent = '🔇';
+voiceStatus.textContent = 'Desactivado';
+
+console.log('🎤 Sistema de chat de voz inicializado');

@@ -286,6 +286,56 @@ webSockets.on('connection', socket => {
       }
     } else if (message.type === 'event' && socket.player) {
       handleEvent(socket, message.event);
+    } else if (message.type === 'voice-offer' && socket.player) {
+      // Retransmitir oferta WebRTC al jugador objetivo
+      const targetPlayer = socket.room ? Array.from(socket.room.players.values()).find(p => p.id === message.targetId) : null;
+      if (targetPlayer) {
+        send(targetPlayer.socket, {
+          type: 'voice-offer',
+          fromId: socket.player.id,
+          fromName: socket.player.name,
+          offer: message.offer
+        });
+      }
+    } else if (message.type === 'voice-answer' && socket.player) {
+      // Retransmitir respuesta WebRTC
+      const targetPlayer = socket.room ? Array.from(socket.room.players.values()).find(p => p.id === message.targetId) : null;
+      if (targetPlayer) {
+        send(targetPlayer.socket, {
+          type: 'voice-answer',
+          fromId: socket.player.id,
+          answer: message.answer
+        });
+      }
+    } else if (message.type === 'voice-ice-candidate' && socket.player) {
+      // Retransmitir candidato ICE
+      const targetPlayer = socket.room ? Array.from(socket.room.players.values()).find(p => p.id === message.targetId) : null;
+      if (targetPlayer) {
+        send(targetPlayer.socket, {
+          type: 'voice-ice-candidate',
+          fromId: socket.player.id,
+          candidate: message.candidate
+        });
+      }
+    } else if (message.type === 'voice-enabled' && socket.player) {
+      // Notificar a todos que un jugador activó su voz
+      broadcast(socket.room, {
+        type: 'voice-enabled',
+        fromId: socket.player.id
+      }, socket.player.id);
+    } else if (message.type === 'voice-disabled' && socket.player) {
+      // Notificar a todos que un jugador desactivó su voz
+      broadcast(socket.room, {
+        type: 'voice-disabled',
+        fromId: socket.player.id
+      }, socket.player.id);
+    } else if (message.type === 'voice-speaking' && socket.player) {
+      // Retransmitir estado de habla
+      broadcast(socket.room, {
+        type: 'voice-speaking',
+        fromId: socket.player.id,
+        speaking: message.speaking
+      }, socket.player.id);
     }
   });
   socket.on('close', () => {

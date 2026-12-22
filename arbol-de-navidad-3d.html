@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Árbol de Navidad 3D</title>
-  <link rel="stylesheet" href="/css/style.css?v=7">
+  <link rel="stylesheet" href="/css/style.css?v=8">
 </head>
 <body>
 
@@ -19,6 +19,12 @@
   <!-- Control de música navideña -->
   <div id="musicControl" title="Villancicos navideños (M para activar/desactivar)">🎵</div>
   <audio id="christmasMusic" preload="metadata"></audio>
+
+  <!-- Control de chat de voz -->
+  <div id="voiceControl" title="Chat de voz (clic para activar/desactivar micrófono)">
+    <div id="voiceIcon">🎤</div>
+    <div id="voiceStatus">Desactivado</div>
+  </div>
 
   <div id="emotes" aria-label="Emotes del personaje"></div>
 
@@ -102,7 +108,7 @@
   <script src="/js/vendor/three.min.js?v=4"></script>
 
   <!-- Lógica principal del juego -->
-  <script src="/js/game.js?v=10"></script>
+  <script src="/js/game.js?v=11"></script>
 
 </body>
 </html>

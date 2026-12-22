@@ -430,3 +430,82 @@ canvas {
     box-shadow: 0 0 0 8px rgba(245, 197, 66, 0);
   }
 }
+
+
+/* --- Control de chat de voz --- */
+#voiceControl {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0b1220dd;
+  border: 2px solid #34527f;
+  border-radius: 12px;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  z-index: 100;
+  font-size: 0.85rem;
+}
+
+#voiceControl:hover {
+  border-color: #f5c542;
+  transform: translateX(-50%) scale(1.05);
+}
+
+#voiceControl.active {
+  border-color: #4CAF50;
+  background: #1a3a1add;
+  animation: voicePulse 2s ease-in-out infinite;
+}
+
+#voiceControl.muted {
+  border-color: #e74c3c;
+  background: #3a1a1add;
+}
+
+#voiceIcon {
+  font-size: 20px;
+}
+
+#voiceStatus {
+  font-size: 0.8rem;
+  color: #fff4dc;
+  font-weight: 600;
+}
+
+@keyframes voicePulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(76, 175, 80, 0);
+  }
+}
+
+/* Indicador de voz hablando sobre avatar */
+.voice-indicator {
+  position: absolute;
+  width: 0.8em;
+  height: 0.8em;
+  background: #4CAF50;
+  border-radius: 50%;
+  top: -0.5em;
+  right: -0.5em;
+  animation: voiceBlink 0.5s ease-in-out infinite;
+  box-shadow: 0 0 10px #4CAF50;
+}
+
+@keyframes voiceBlink {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.2);
+  }
+}
