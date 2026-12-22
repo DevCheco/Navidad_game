@@ -96,13 +96,14 @@ function makeDoor(id,label,x,z,axis,width=1.8){
   const doorWidth=width;
   const doorHeight=DOOR_HEIGHT;
   const frameWidth=doorWidth+0.12;
+  const doorThick=0.08;
   
-  if(axis==='x'){
-    // Puerta que se abre en eje X (norte-sur)
+  if(axis==='z'){
+    // Puerta que se abre en eje Z (norte-sur, paralela al eje X)
     pivot.position.set(x-doorWidth/2,0,z);
     
-    // Hoja de puerta
-    const leaf=new T.Mesh(new T.BoxGeometry(doorWidth,doorHeight,0.08),doorM);
+    // Hoja de puerta (ancha en X, delgada en Z)
+    const leaf=new T.Mesh(new T.BoxGeometry(doorWidth,doorHeight,doorThick),doorM);
     leaf.position.set(doorWidth/2,doorHeight/2,0);
     pivot.add(leaf);
     
@@ -114,7 +115,7 @@ function makeDoor(id,label,x,z,axis,width=1.8){
     knob.position.set(doorWidth-0.15,1.05,0.1);
     pivot.add(knob);
     
-    // Marcos laterales
+    // Marcos laterales (postes verticales a los lados)
     const frameL=new T.Mesh(new T.BoxGeometry(0.08,DOOR_FRAME_HEIGHT,0.15),trim);
     frameL.position.set(x-doorWidth/2-0.04,DOOR_FRAME_HEIGHT/2,z);
     scene.add(frameL);
@@ -123,32 +124,33 @@ function makeDoor(id,label,x,z,axis,width=1.8){
     frameR.position.set(x+doorWidth/2+0.04,DOOR_FRAME_HEIGHT/2,z);
     scene.add(frameR);
     
-    // Dintel
+    // Dintel (horizontal arriba)
     const lintel=new T.Mesh(new T.BoxGeometry(frameWidth,0.1,0.15),trim);
     lintel.position.set(x,DOOR_FRAME_HEIGHT,z);
     scene.add(lintel);
     
-    // Panel superior hasta el techo
+    // Panel superior hasta el techo (mismo ancho que la puerta, delgado como la pared)
+    const upperH=WALL_HEIGHT-DOOR_FRAME_HEIGHT-0.1;
     const upperPanel=new T.Mesh(
-      new T.BoxGeometry(doorWidth,WALL_HEIGHT-DOOR_FRAME_HEIGHT-0.1,WALL_THICKNESS),
+      new T.BoxGeometry(doorWidth,upperH,WALL_THICKNESS),
       wallM
     );
-    upperPanel.position.set(x,(WALL_HEIGHT+DOOR_FRAME_HEIGHT+0.1)/2,z);
+    upperPanel.position.set(x,DOOR_FRAME_HEIGHT+0.1+upperH/2,z);
     scene.add(upperPanel);
     cameraBlockers.push(upperPanel);
     
     pivot.userData.solid={
       minX:x-doorWidth/2,
       maxX:x+doorWidth/2,
-      minZ:z-0.08,
-      maxZ:z+0.08
+      minZ:z-doorThick/2,
+      maxZ:z+doorThick/2
     };
   }else{
-    // Puerta que se abre en eje Z (este-oeste)
+    // Puerta que se abre en eje X (este-oeste, paralela al eje Z)
     pivot.position.set(x,0,z-doorWidth/2);
     
-    // Hoja de puerta
-    const leaf=new T.Mesh(new T.BoxGeometry(0.08,doorHeight,doorWidth),doorM);
+    // Hoja de puerta (delgada en X, ancha en Z)
+    const leaf=new T.Mesh(new T.BoxGeometry(doorThick,doorHeight,doorWidth),doorM);
     leaf.position.set(0,doorHeight/2,doorWidth/2);
     pivot.add(leaf);
     
@@ -160,7 +162,7 @@ function makeDoor(id,label,x,z,axis,width=1.8){
     knob.position.set(0.1,1.05,doorWidth-0.15);
     pivot.add(knob);
     
-    // Marcos laterales
+    // Marcos laterales (postes verticales a los lados)
     const frameL=new T.Mesh(new T.BoxGeometry(0.15,DOOR_FRAME_HEIGHT,0.08),trim);
     frameL.position.set(x,DOOR_FRAME_HEIGHT/2,z-doorWidth/2-0.04);
     scene.add(frameL);
@@ -169,23 +171,24 @@ function makeDoor(id,label,x,z,axis,width=1.8){
     frameR.position.set(x,DOOR_FRAME_HEIGHT/2,z+doorWidth/2+0.04);
     scene.add(frameR);
     
-    // Dintel
+    // Dintel (horizontal arriba)
     const lintel=new T.Mesh(new T.BoxGeometry(0.15,0.1,frameWidth),trim);
     lintel.position.set(x,DOOR_FRAME_HEIGHT,z);
     scene.add(lintel);
     
-    // Panel superior hasta el techo
+    // Panel superior hasta el techo (delgado en X, ancho como la puerta en Z)
+    const upperH=WALL_HEIGHT-DOOR_FRAME_HEIGHT-0.1;
     const upperPanel=new T.Mesh(
-      new T.BoxGeometry(WALL_THICKNESS,WALL_HEIGHT-DOOR_FRAME_HEIGHT-0.1,doorWidth),
+      new T.BoxGeometry(WALL_THICKNESS,upperH,doorWidth),
       wallM
     );
-    upperPanel.position.set(x,(WALL_HEIGHT+DOOR_FRAME_HEIGHT+0.1)/2,z);
+    upperPanel.position.set(x,DOOR_FRAME_HEIGHT+0.1+upperH/2,z);
     scene.add(upperPanel);
     cameraBlockers.push(upperPanel);
     
     pivot.userData.solid={
-      minX:x-0.08,
-      maxX:x+0.08,
+      minX:x-doorThick/2,
+      maxX:x+doorThick/2,
       minZ:z-doorWidth/2,
       maxZ:z+doorWidth/2
     };
