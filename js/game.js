@@ -832,7 +832,7 @@ document.addEventListener('keydown',e=>{
     if(!currentRoom){msg('Únete a una sala para usar el chat de voz',2500);return;}
     toggleVoice();
   }
-});});
+});
 document.addEventListener('keyup',e=>keys[e.code]=false);
 document.addEventListener('wheel',e=>{if(!locked)return;sel=(sel+(e.deltaY>0?1:TOOLS.length-1))%TOOLS.length;marcar();});
 document.addEventListener('contextmenu',e=>e.preventDefault());
