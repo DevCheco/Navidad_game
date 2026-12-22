@@ -241,7 +241,7 @@ createWall(4,-12,14,-12,[]); // Sur
 createWall(4,-12,4,0,[{pos:9.5,width:DOOR_W}]); // Oeste con puerta en z=-2.5
 
 // PARED BAÑO (horizontal en z=-5)
-createWall(-4,-5,4,-5,[{pos:4,width:DOOR_W}]); // Puerta en centro (x=0)
+createWall(-4,-5,4,-5,[{pos:6,width:DOOR_W}]); // Puerta desplazada a la derecha (x=2)
 
 // PUERTAS (orden de parámetros ajustado: id, label, x, z, axis, width)
 makeDoor('entry','entrada principal',6,12,'z',DOOR_W);
@@ -250,7 +250,7 @@ makeDoor('living-hall','sala y pasillo',-2.2,0,'z',DOOR_W);
 makeDoor('kitchen-hall','cocina y pasillo',2.2,0,'z',DOOR_W);
 makeDoor('west-bedroom','dormitorio oeste',-4,-2.5,'x',DOOR_W);
 makeDoor('east-bedroom','dormitorio este',4,-2.5,'x',DOOR_W);
-makeDoor('bathroom','baño',0,-5,'z',DOOR_W);
+makeDoor('bathroom','baño',2,-5,'z',DOOR_W); // Movida a x=2 para coincidir con la abertura
 const windowGlass=new T.Mesh(new T.PlaneGeometry(5.5,2.8),new T.MeshBasicMaterial({color:0x172b48}));windowGlass.position.set(-13.88,2.6,7);windowGlass.rotation.y=Math.PI/2;scene.add(windowGlass);
 for(const [z,y,w,h] of [[4.25,2.6,.1,3],[9.75,2.6,.1,3],[7,1.1,5.6,.1],[7,4.1,5.6,.1],[7,2.6,.08,2.9]]){
   const f=new T.Mesh(new T.BoxGeometry(.14,h,w),trim);f.position.set(-13.82,y,z);scene.add(f);
