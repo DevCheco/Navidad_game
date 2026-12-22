@@ -317,8 +317,19 @@ function mostrarEmote(personaje,type,startedAt=clock.elapsedTime){
 }
 let jugador=new T.Vector3(-7,0,10.5);
 let avatar=crearAvatar(playerOptions);scene.add(avatar);avatar.visible=false;
-let networkSocket=null,networkId=null,currentRoom='',remotePlayers=new Map(),applyingRemote=false;
+let networkSocket=null,networkId=null,currentRoom='',remotePlayers=new Map(),applyingRemote=false,conectandoSala=false;
 const connectionUI=document.getElementById('connection');
+// Autochequeo de interfaz: detecta caché mezclada (HTML nuevo con JS viejo o al revés)
+(function auditarUI(){
+  const requeridos=['playerName','avatarGender','avatarHat','shirtStyle','shirtColor','pantsStyle','pantsColor','shoeStyle','shoeColor','glasses','scarf','roomCode','createRoom','joinRoom','offlineStart','connection','chat','chatLog','chatInput','emotes','bar','prog','mission','room','hint','msg','ov','cross'];
+  const faltan=requeridos.filter(id=>!document.getElementById(id));
+  if(faltan.length){
+    connectionUI.textContent='La página quedó a medio actualizar ('+faltan.join(', ')+'). Recarga con Ctrl+F5.';
+    console.error('Elementos faltantes en el DOM:',faltan);
+  }
+})();
+// Calentar la instancia del servidor mientras el jugador arma su personaje
+fetch('/health').catch(()=>{});
 const emotePanel=document.getElementById('emotes');
 for(const [type,emote] of Object.entries(EMOTES)){
   const button=document.createElement('button');
@@ -565,27 +576,43 @@ function comenzarPartida(intentarBloqueo=true){
 }
 function entrarSinConexion(){leerOpcionesJugador();comenzarPartida();}
 function conectarSala(action){
+  if(conectandoSala)return;
   try{leerOpcionesJugador();}catch(error){connectionUI.textContent='No se pudo leer tu personaje: '+error.message;return;}
   if(!location.host){connectionUI.textContent='Abre el juego desde el servidor Node con npm start para conectarte en línea.';return;}
-  connectionUI.textContent='Conectando…';
+  conectandoSala=true;
+  connectionUI.textContent='Conectando… (la primera conexión puede tardar unos segundos)';
   const protocol=location.protocol==='https:'?'wss:':'ws:';
-  try{
-    networkSocket=new WebSocket(`${protocol}//${location.host}/multiplayer`);
-  }catch(error){connectionUI.textContent='No se pudo iniciar la conexión: '+error.message;return;}
-  networkSocket.addEventListener('open',()=>{
-    networkSocket.send(JSON.stringify({type:'join',action,room:document.getElementById('roomCode').value,...playerOptions}));
+  const socketActual=new WebSocket(`${protocol}//${location.host}/multiplayer`);
+  networkSocket=socketActual;
+  let salaLista=false;
+  const reloj=setTimeout(()=>{
+    if(salaLista)return;
+    try{socketActual.close();}catch{}
+    conectandoSala=false;
+    connectionUI.textContent='El servidor tardó en responder (posible arranque en frío). Vuelve a intentarlo.';
+  },30000);
+  socketActual.addEventListener('open',()=>{
+    socketActual.send(JSON.stringify({type:'join',action,room:document.getElementById('roomCode').value,...playerOptions}));
   });
-  networkSocket.addEventListener('message',event=>{
-    try{manejarMensajeRed(JSON.parse(event.data));}
-    catch(error){connectionUI.textContent='Respuesta del servidor inválida: '+error.message;}
+  socketActual.addEventListener('message',event=>{
+    try{
+      const mensaje=JSON.parse(event.data);
+      if(mensaje.type==='joined'){salaLista=true;clearTimeout(reloj);conectandoSala=false;}
+      manejarMensajeRed(mensaje);
+    }catch(error){connectionUI.textContent='Error procesando la respuesta del servidor: '+error.message;}
   });
-  networkSocket.addEventListener('error',()=>{connectionUI.textContent='No se pudo conectar. Verifica que el servidor esté ejecutándose.';});
-  networkSocket.addEventListener('close',()=>{
+  socketActual.addEventListener('error',()=>{
+    if(salaLista)return;
+    clearTimeout(reloj);conectandoSala=false;
+    connectionUI.textContent='No se pudo conectar. Verifica tu conexión e inténtalo de nuevo.';
+  });
+  socketActual.addEventListener('close',()=>{
+    clearTimeout(reloj);conectandoSala=false;
     networkId=null;currentRoom='';
     for(const other of remotePlayers.values())scene.remove(other.avatar);
     remotePlayers.clear();
-    connectionUI.textContent='Desconectado de la sala.';
-    if(playing)msg('Se perdió la conexión con la sala.');
+    connectionUI.textContent=salaLista?'Desconectado de la sala.':'Conexión cerrada antes de entrar. Vuelve a intentarlo.';
+    if(playing&&salaLista)msg('Se perdió la conexión con la sala.');
   });
 }
 document.getElementById('offlineStart').addEventListener('click',entrarSinConexion);
