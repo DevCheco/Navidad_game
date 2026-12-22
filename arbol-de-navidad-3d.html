@@ -36,6 +36,12 @@
           <option value="none">Sin gorro</option>
         </select>
       </label>
+      <label>Personaje
+        <select id="avatarGender">
+          <option value="female">Mujer</option>
+          <option value="male">Hombre</option>
+        </select>
+      </label>
       <label>Sala <input id="roomCode" maxlength="6" placeholder="Código"></label>
       <button id="createRoom">Crear sala</button>
       <button id="joinRoom" class="secondary">Unirse</button>
@@ -45,10 +51,10 @@
   </div>
 
   <!-- Librería Three.js (vendor) -->
-  <script src="js/vendor/three.min.js"></script>
+  <script src="/js/vendor/three.min.js"></script>
 
   <!-- Lógica principal del juego -->
-  <script src="js/game.js"></script>
+  <script src="/js/game.js"></script>
 
 </body>
 </html>

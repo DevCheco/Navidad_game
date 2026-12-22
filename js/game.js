@@ -1,7 +1,7 @@
 ﻿(function(){
 const T=THREE;
 const scene=new T.Scene();scene.background=new T.Color(0x0b1220);scene.fog=new T.Fog(0x0b1220,18,42);
-const cam=new T.PerspectiveCamera(72,innerWidth/innerHeight,.05,60);cam.position.set(-7,1.65,10.5);cam.rotation.order='YXZ';
+const cam=new T.PerspectiveCamera(72,innerWidth/innerHeight,.05,60);cam.position.set(-7,1.78,10.5);cam.rotation.order='YXZ';
 const ren=new T.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);ren.setPixelRatio(Math.min(devicePixelRatio,2));
 document.body.prepend(ren.domElement);
 
@@ -152,7 +152,7 @@ objetoEncargo('cocoa','chocolate caliente',7,.81,3.4);
 objetoEncargo('delivery','bandeja de la sala',-4.2,.42,7);
 let sel=0,lucesOn=true;
 let viewMode='first';
-const playerOptions={name:'Jugador',color:0x3a7bd6,hat:'red'};
+const playerOptions={name:'Jugador',color:0x3a7bd6,hat:'red',gender:'female'};
 const EMOTES={
   dance:{label:'Bailar',emoji:'💃',key:'G'},
   laugh:{label:'Reír',emoji:'😂',key:'H'},
@@ -160,33 +160,69 @@ const EMOTES={
   wave:{label:'Saludar',emoji:'👋',key:'K'}
 };
 const EMOTE_KEYS={KeyG:'dance',KeyH:'laugh',KeyJ:'kiss',KeyK:'wave'};
-function crearAvatar(nombre,color,gorro){
+// Personaje estilo Roblox: cuerpo por bloques, manos visibles y rasgos distintos por género
+function crearAvatar(nombre,color,gorro,genero){
   const root=new T.Group();
-  const ropa=mat(color,{roughness:.78}),piel=mat(0xc78d68,{roughness:.85}),pantalon=mat(0x303b4b,{roughness:.82}),zapato=mat(0x252321,{roughness:.8});
+  const femenino=genero==='female';
+  const ropa=mat(color,{roughness:.78});
+  const piel=mat(femenino?0xe8b48c:0xc78d68,{roughness:.85});
+  const pantalon=mat(femenino?0x503d6b:0x303b4b,{roughness:.82});
+  const peloMat=mat(femenino?0x5a3220:0x3b2b1e,{roughness:.9});
+  const zapato=mat(femenino?0x6b2d3c:0x252321,{roughness:.8});
+  const ojosMat=new T.MeshBasicMaterial({color:0x24201d});
+  const bocaMat=new T.MeshBasicMaterial({color:femenino?0xc4455f:0x70392b});
   const brazos=[],piernas=[];
-  const cuerpo=new T.Mesh(new T.CylinderGeometry(.24,.31,.72,10),ropa);cuerpo.position.y=1.05;root.add(cuerpo);
-  const cuello=new T.Mesh(new T.CylinderGeometry(.09,.1,.13,8),piel);cuello.position.y=1.48;root.add(cuello);
-  const cabeza=new T.Mesh(new T.SphereGeometry(.22,12,10),piel);cabeza.position.y=1.69;root.add(cabeza);
-  const ojos=new T.MeshBasicMaterial({color:0x24201d});
-  for(const x of [-.075,.075]){const eye=new T.Mesh(new T.SphereGeometry(.025,8,8),ojos);eye.position.set(x,1.72,-.198);root.add(eye);}
-  const nariz=new T.Mesh(new T.SphereGeometry(.045,8,8),piel);nariz.position.set(0,1.66,-.22);root.add(nariz);
-  for(const x of [-.14,.14]){
-    const pierna=new T.Mesh(new T.BoxGeometry(.17,.48,.19),pantalon);pierna.position.set(x,.39,0);root.add(pierna);
-    const pie=new T.Mesh(new T.BoxGeometry(.19,.12,.3),zapato);pie.position.set(x,.08,-.035);root.add(pie);
-    const brazo=new T.Mesh(new T.CylinderGeometry(.075,.09,.55,8),ropa);brazo.position.set(x*2,1.08,0);brazo.rotation.z=x<0?-.08:.08;root.add(brazo);
-    piernas.push(pierna);brazos.push(brazo);
+  // Torso: más ancho en hombre, más estilizado en mujer
+  const ancho=femenino?.5:.62;
+  const cuerpo=new T.Group();cuerpo.position.y=1.07;root.add(cuerpo);
+  cuerpo.add(new T.Mesh(new T.BoxGeometry(ancho,.7,.32),ropa));
+  if(femenino){
+    const cintura=new T.Mesh(new T.BoxGeometry(ancho*.84,.14,.3),mat(0xffffff,{roughness:.6}));cintura.position.y=-.3;cuerpo.add(cintura);
+  }else{
+    const cinturon=new T.Mesh(new T.BoxGeometry(ancho+.02,.1,.34),zapato);cinturon.position.y=-.3;cuerpo.add(cinturon);
   }
+  const cuello=new T.Mesh(new T.BoxGeometry(.16,.14,.16),piel);cuello.position.y=1.5;root.add(cuello);
+  // Cabeza bloque con cara plana al frente
+  const cabeza=new T.Group();cabeza.position.y=1.74;root.add(cabeza);
+  const fondoCara=femenino?.2:.21;
+  cabeza.add(new T.Mesh(new T.BoxGeometry(femenino?.44:.48,.42,femenino?.4:.42),piel));
+  for(const x of [-.1,.1]){const eye=new T.Mesh(new T.BoxGeometry(.07,.09,.02),ojosMat);eye.position.set(x,.04,-fondoCara-.005);cabeza.add(eye);}
+  const boca=new T.Mesh(new T.BoxGeometry(femenino?.16:.2,.035,.02),bocaMat);boca.position.set(0,-.12,-fondoCara-.005);cabeza.add(boca);
+  if(femenino)for(const x of [-.1,.1]){const lash=new T.Mesh(new T.BoxGeometry(.1,.025,.015),ojosMat);lash.position.set(x,.1,-fondoCara-.01);cabeza.add(lash);}
+  // Peinado: melena con coleta en mujer, cabello corto en hombre
+  if(femenino){
+    const cap=new T.Mesh(new T.BoxGeometry(.48,.12,.44),peloMat);cap.position.y=.24;cabeza.add(cap);
+    const nuca=new T.Mesh(new T.BoxGeometry(.44,.55,.14),peloMat);nuca.position.set(0,-.1,.25);cabeza.add(nuca);
+    const coleta=new T.Mesh(new T.BoxGeometry(.16,.34,.16),peloMat);coleta.position.set(0,.05,.34);cabeza.add(coleta);
+    for(const x of [-.24,.24]){const mechon=new T.Mesh(new T.BoxGeometry(.1,.5,.34),peloMat);mechon.position.set(x,-.12,-.02);cabeza.add(mechon);}
+  }else{
+    const cap=new T.Mesh(new T.BoxGeometry(.5,.1,.46),peloMat);cap.position.y=.24;cabeza.add(cap);
+    const flequillo=new T.Mesh(new T.BoxGeometry(.5,.08,.1),peloMat);flequillo.position.set(0,.18,-.19);cabeza.add(flequillo);
+  }
+  // Gorro navideño apoyado sobre la cabeza
   if(gorro!=='none'){
     const colorGorro=gorro==='gold'?0xd1a62e:0xb93439;
-    const ala=new T.Mesh(new T.CylinderGeometry(.24,.24,.08,12),mat(colorGorro,{roughness:.8}));ala.position.y=1.89;root.add(ala);
-    const cono=new T.Mesh(new T.ConeGeometry(.19,.38,12),mat(colorGorro,{roughness:.8}));cono.position.y=2.1;root.add(cono);
-    const pomp=new T.Mesh(new T.SphereGeometry(.07,8,8),mat(0xfff1d8));pomp.position.y=2.31;root.add(pomp);
+    const ala=new T.Mesh(new T.CylinderGeometry(.27,.27,.08,14),mat(colorGorro,{roughness:.8}));ala.position.y=.32;cabeza.add(ala);
+    const cono=new T.Mesh(new T.ConeGeometry(.21,.4,14),mat(colorGorro,{roughness:.8}));cono.position.y=.55;cabeza.add(cono);
+    const pomp=new T.Mesh(new T.SphereGeometry(.07,8,8),mat(0xfff1d8));pomp.position.y=.78;cabeza.add(pomp);
+  }
+  // Extremidades con pivote en cadera/hombro y manos al final de cada brazo
+  for(const lado of [-1,1]){
+    const pierna=new T.Group();pierna.position.set(lado*.14,.72,0);root.add(pierna);
+    const muslo=new T.Mesh(new T.BoxGeometry(.2,.62,.24),pantalon);muslo.position.y=-.31;pierna.add(muslo);
+    const pie=new T.Mesh(new T.BoxGeometry(.22,.12,.32),zapato);pie.position.set(0,-.64,-.04);pierna.add(pie);
+    piernas.push(pierna);
+    const brazo=new T.Group();brazo.position.set(lado*(ancho/2+.1),1.36,0);root.add(brazo);
+    const manga=new T.Mesh(new T.BoxGeometry(.16,.44,.2),ropa);manga.position.y=-.2;brazo.add(manga);
+    const antebrazo=new T.Mesh(new T.BoxGeometry(.15,.14,.18),piel);antebrazo.position.y=-.46;brazo.add(antebrazo);
+    const mano=new T.Mesh(new T.BoxGeometry(.18,.16,.2),piel);mano.position.y=-.6;brazo.add(mano);
+    brazos.push(brazo);
   }
   const labelCanvas=document.createElement('canvas');labelCanvas.width=256;labelCanvas.height=64;
   const ctx=labelCanvas.getContext('2d');ctx.fillStyle='#0b1220cc';ctx.beginPath();ctx.roundRect(4,4,248,56,16);ctx.fill();
   ctx.fillStyle='#fff4dc';ctx.font='bold 30px Arial';ctx.textAlign='center';ctx.fillText(nombre.slice(0,18),128,43);
   const label=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(labelCanvas),transparent:true,depthTest:false}));
-  label.position.y=2.62;label.scale.set(1.7,.43,1);root.add(label);
+  label.position.y=2.72;label.scale.set(1.7,.43,1);root.add(label);
   const emoteCanvas=document.createElement('canvas');emoteCanvas.width=128;emoteCanvas.height=128;
   const emoteContext=emoteCanvas.getContext('2d');
   const emoteTexture=new T.CanvasTexture(emoteCanvas);
@@ -238,7 +274,7 @@ function mostrarEmote(personaje,type,startedAt=clock.elapsedTime){
   personaje.userData.emote={type,startedAt};
 }
 let jugador=new T.Vector3(-7,0,10.5);
-let avatar=crearAvatar(playerOptions.name,playerOptions.color,playerOptions.hat);scene.add(avatar);avatar.visible=false;
+let avatar=crearAvatar(playerOptions.name,playerOptions.color,playerOptions.hat,playerOptions.gender);scene.add(avatar);avatar.visible=false;
 let networkSocket=null,networkId=null,currentRoom='',remotePlayers=new Map(),applyingRemote=false;
 const connectionUI=document.getElementById('connection');
 const emotePanel=document.getElementById('emotes');
@@ -251,11 +287,12 @@ for(const [type,emote] of Object.entries(EMOTES)){
   emotePanel.appendChild(button);
 }
 function leerOpcionesJugador(){
-  const nameInput=document.getElementById('playerName'),colorInput=document.getElementById('avatarColor'),hatInput=document.getElementById('avatarHat');
+  const nameInput=document.getElementById('playerName'),colorInput=document.getElementById('avatarColor'),hatInput=document.getElementById('avatarHat'),genderInput=document.getElementById('avatarGender');
   playerOptions.name=(nameInput.value.trim()||'Jugador').slice(0,18);
   playerOptions.color=parseInt(colorInput.value.slice(1),16);
   playerOptions.hat=hatInput.value;
-  scene.remove(avatar);avatar=crearAvatar(playerOptions.name,playerOptions.color,playerOptions.hat);scene.add(avatar);avatar.visible=viewMode==='third';
+  playerOptions.gender=genderInput.value;
+  scene.remove(avatar);avatar=crearAvatar(playerOptions.name,playerOptions.color,playerOptions.hat,playerOptions.gender);scene.add(avatar);avatar.visible=viewMode==='third';
 }
 function enviarRed(message){
   if(networkSocket?.readyState===WebSocket.OPEN)networkSocket.send(JSON.stringify(message));
@@ -269,7 +306,7 @@ function lanzarEmote(type){
 function crearRemoto(player){
   let other=remotePlayers.get(player.id);
   if(!other){
-    other={avatar:crearAvatar(player.name,player.color,player.hat),state:player.state||{x:-7,y:0,z:10.5,yaw:0}};
+    other={avatar:crearAvatar(player.name,player.color,player.hat,player.gender),state:player.state||{x:-7,y:0,z:10.5,yaw:0}};
     scene.add(other.avatar);remotePlayers.set(player.id,other);
   }
   if(player.state)other.state=player.state;
@@ -406,7 +443,7 @@ function crear(tool,p,n,branch,desdeRed=false,id=null){
 const ray=new T.Raycaster();ray.far=8;
 let yaw=0,pitch=0,locked=false,playing=false;const keys={};
 const aim={x:0,y:0};
-const alturaJugador=1.65;
+const alturaJugador=1.78;
 let velocidadVertical=0, enSuelo=true, sueloJugador=0;
 const ov=document.getElementById('ov');
 const hint=document.getElementById('hint');
@@ -431,7 +468,7 @@ function conectarSala(action){
     networkSocket=new WebSocket(`${protocol}//${location.host}/multiplayer`);
   }catch(error){connectionUI.textContent='No se pudo iniciar la conexión: '+error.message;return;}
   networkSocket.addEventListener('open',()=>{
-    networkSocket.send(JSON.stringify({type:'join',action,room:document.getElementById('roomCode').value,name:playerOptions.name,color:playerOptions.color,hat:playerOptions.hat}));
+    networkSocket.send(JSON.stringify({type:'join',action,room:document.getElementById('roomCode').value,name:playerOptions.name,color:playerOptions.color,hat:playerOptions.hat,gender:playerOptions.gender}));
   });
   networkSocket.addEventListener('message',event=>{
     try{manejarMensajeRed(JSON.parse(event.data));}
@@ -452,6 +489,7 @@ document.getElementById('joinRoom').addEventListener('click',()=>conectarSala('j
 document.getElementById('playerName').addEventListener('change',leerOpcionesJugador);
 document.getElementById('avatarColor').addEventListener('input',leerOpcionesJugador);
 document.getElementById('avatarHat').addEventListener('change',leerOpcionesJugador);
+document.getElementById('avatarGender').addEventListener('change',leerOpcionesJugador);
 document.addEventListener('pointerlockchange',()=>{
   const wasLocked=locked;
   locked=document.pointerLockElement===ren.domElement;

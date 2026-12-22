@@ -5,6 +5,13 @@ const { WebSocketServer } = require('ws');
 
 const PORT = Number(process.env.PORT) || 3000;
 const GAME_FILE = path.join(__dirname, 'arbol-de-navidad-3d.html');
+const STATIC_FILES = {
+  '/': { file: GAME_FILE, type: 'text/html; charset=utf-8' },
+  '/arbol-de-navidad-3d.html': { file: GAME_FILE, type: 'text/html; charset=utf-8' },
+  '/css/style.css': { file: path.join(__dirname, 'css', 'style.css'), type: 'text/css; charset=utf-8' },
+  '/js/game.js': { file: path.join(__dirname, 'js', 'game.js'), type: 'text/javascript; charset=utf-8' },
+  '/js/vendor/three.min.js': { file: path.join(__dirname, 'js', 'vendor', 'three.min.js'), type: 'text/javascript; charset=utf-8' }
+};
 const MAX_PLAYERS = 8;
 const ROOM_CODE_LENGTH = 5;
 const rooms = new Map();
@@ -123,6 +130,7 @@ function handleJoin(socket, message) {
     name: cleanName(message.name),
     color: Number.isInteger(message.color) ? Math.max(0, Math.min(0xffffff, message.color)) : 0x3a7bd6,
     hat: ['red', 'gold', 'none'].includes(message.hat) ? message.hat : 'red',
+    gender: ['male', 'female'].includes(message.gender) ? message.gender : 'female',
     state: spawns[room.players.size % spawns.length]
   };
   socket.player = player;
@@ -133,12 +141,12 @@ function handleJoin(socket, message) {
     id,
     room: code,
     spawn: player.state,
-    players: [...room.players.values()].map(({ id: playerId, name, color, hat, state }) => ({ id: playerId, name, color, hat, state })),
+    players: [...room.players.values()].map(({ id: playerId, name, color, hat, gender, state }) => ({ id: playerId, name, color, hat, gender, state })),
     game: { mission: room.game.mission, doors: room.game.doors, items: [...room.game.items.values()] }
   });
   broadcast(room, {
     type: 'player-joined',
-    player: { id, name: player.name, color: player.color, hat: player.hat, state: player.state }
+    player: { id, name: player.name, color: player.color, hat: player.hat, gender: player.gender, state: player.state }
   }, id);
 }
 
@@ -174,7 +182,7 @@ function handleEvent(socket, event) {
 }
 
 const server = http.createServer((request, response) => {
-  const pathname = new URL(request.url, 'http://localhost').pathname;
+  const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
   if (request.method !== 'GET') {
     response.writeHead(405, { Allow: 'GET' });
     response.end('Method not allowed');
@@ -185,16 +193,17 @@ const server = http.createServer((request, response) => {
     response.end(JSON.stringify({ status: 'ok', rooms: rooms.size }));
     return;
   }
-  if (pathname !== '/' && pathname !== '/arbol-de-navidad-3d.html') {
+  const asset = STATIC_FILES[pathname];
+  if (!asset) {
     response.writeHead(404);
     response.end('Not found');
     return;
   }
   response.writeHead(200, {
-    'Content-Type': 'text/html; charset=utf-8',
+    'Content-Type': asset.type,
     'Cache-Control': 'no-cache'
   });
-  require('node:fs').createReadStream(GAME_FILE).pipe(response);
+  require('node:fs').createReadStream(asset.file).pipe(response);
 });
 
 const webSockets = new WebSocketServer({ noServer: true, maxPayload: 8192 });
