@@ -30,80 +30,224 @@ for(const x of [-8,7])for(const z of [-7,6]){
 }
 function addSolid(x,z,halfX,halfZ){wallSolids.push({minX:x-halfX,maxX:x+halfX,minZ:z-halfZ,maxZ:z+halfZ});}
 function addFurnitureSolid(x,z,halfX,halfZ,top){furnitureSolids.push({minX:x-halfX,maxX:x+halfX,minZ:z-halfZ,maxZ:z+halfZ,top});}
-function wallSegmentX(z,a,b){
-  if(b-a<.02)return;
-  const m=new T.Mesh(new T.BoxGeometry(b-a,5.2,.18),wallM);m.position.set((a+b)/2,2.6,z);scene.add(m);addSolid((a+b)/2,z,(b-a)/2,.12);cameraBlockers.push(m);
-}
-function wallSegmentZ(x,a,b){
-  if(b-a<.02)return;
-  const m=new T.Mesh(new T.BoxGeometry(.18,5.2,b-a),wallM);m.position.set(x,2.6,(a+b)/2);scene.add(m);addSolid(x,(b+a)/2,.12,(b-a)/2);cameraBlockers.push(m);
-}
-function wallAcrossX(z,start,end,openings=[]){
-  let at=start;
-  openings.slice().sort((a,b)=>a[0]-b[0]).forEach(([center,width])=>{const left=center-width/2,right=center+width/2;wallSegmentX(z,at,left);at=right;});
-  wallSegmentX(z,at,end);
-}
-function wallAlongZ(x,start,end,openings=[]){
-  let at=start;
-  openings.slice().sort((a,b)=>a[0]-b[0]).forEach(([center,width])=>{const left=center-width/2,right=center+width/2;wallSegmentZ(x,at,left);at=right;});
-  wallSegmentZ(x,at,end);
-}
-function makeDoor(id,label,axis,x,z,width=1.8){
-  const pivot=new T.Group();
-  if(axis==='z'){
-    pivot.position.set(x-width/2,0,z);
-    const leaf=new T.Mesh(new T.BoxGeometry(width,2.4,.12),doorM);leaf.position.set(width/2,1.2,0);pivot.add(leaf);
-    const knob=new T.Mesh(new T.SphereGeometry(.06,10,8),mat(0xd5b46a,{metalness:.7,roughness:.3}));knob.position.set(width-.16,1.05,.1);pivot.add(knob);
-    for(const fx of [x-width/2,x+width/2]){const f=new T.Mesh(new T.BoxGeometry(.12,2.55,.2),trim);f.position.set(fx,1.275,z);scene.add(f);}
-    const top=new T.Mesh(new T.BoxGeometry(width+.12,.12,.2),trim);top.position.set(x,2.55,z);scene.add(top);
-    // Panel superior que cierra hasta el techo (sin colisión para permitir paso)
-    const upperPanel=new T.Mesh(new T.BoxGeometry(width,2.65,.18),wallM);upperPanel.position.set(x,3.925,z);scene.add(upperPanel);cameraBlockers.push(upperPanel);
-    pivot.userData.solid={minX:x-width/2,maxX:x+width/2,minZ:z-.16,maxZ:z+.16};
-  }else{
-    pivot.position.set(x,0,z-width/2);
-    const leaf=new T.Mesh(new T.BoxGeometry(.12,2.4,width),doorM);leaf.position.set(0,1.2,width/2);pivot.add(leaf);
-    const knob=new T.Mesh(new T.SphereGeometry(.06,10,8),mat(0xd5b46a,{metalness:.7,roughness:.3}));knob.position.set(.1,1.05,width-.16);pivot.add(knob);
-    for(const fz of [z-width/2,z+width/2]){const f=new T.Mesh(new T.BoxGeometry(.2,2.55,.12),trim);f.position.set(x,1.275,fz);scene.add(f);}
-    const top=new T.Mesh(new T.BoxGeometry(.2,.12,width+.12),trim);top.position.set(x,2.55,z);scene.add(top);
-    // Panel superior que cierra hasta el techo (sin colisión para permitir paso)
-    const upperPanel=new T.Mesh(new T.BoxGeometry(.18,2.65,width),wallM);upperPanel.position.set(x,3.925,z);scene.add(upperPanel);cameraBlockers.push(upperPanel);
-    pivot.userData.solid={minX:x-.16,maxX:x+.16,minZ:z-width/2,maxZ:z+width/2};
+
+// Sistema mejorado de construcción de paredes sin juntas visibles
+const WALL_THICKNESS=0.18;
+const WALL_HEIGHT=5.2;
+const DOOR_HEIGHT=2.4;
+const DOOR_FRAME_HEIGHT=2.55;
+
+function createWall(x1,z1,x2,z2,openings=[]){
+  const isHorizontal=Math.abs(z2-z1)<0.01;
+  const length=isHorizontal?Math.abs(x2-x1):Math.abs(z2-z1);
+  const segments=[];
+  
+  // Ordenar aberturas
+  const sorted=openings.slice().sort((a,b)=>a.pos-b.pos);
+  
+  let currentPos=0;
+  sorted.forEach(opening=>{
+    const startGap=opening.pos-opening.width/2;
+    const endGap=opening.pos+opening.width/2;
+    
+    if(startGap>currentPos+0.01){
+      segments.push({start:currentPos,end:startGap});
+    }
+    currentPos=endGap;
+  });
+  
+  if(currentPos<length-0.01){
+    segments.push({start:currentPos,end:length});
   }
-  pivot.userData.kind='door';pivot.userData.label=label;pivot.userData.open=false;
-  pivot.userData.angle=(axis==='z'?id==='entry':id==='west-bedroom')?-Math.PI/2:Math.PI/2;
-  scene.add(pivot);doors.push(pivot);interactables.push(pivot);cameraBlockers.push(pivot);
+  
+  // Crear geometría de cada segmento
+  segments.forEach(seg=>{
+    const segLength=seg.end-seg.start;
+    if(segLength<0.02)return;
+    
+    const centerOffset=(seg.start+seg.end)/2;
+    let wx,wz;
+    
+    if(isHorizontal){
+      wx=x1+(x2>x1?centerOffset:-centerOffset);
+      wz=z1;
+    }else{
+      wx=x1;
+      wz=z1+(z2>z1?centerOffset:-centerOffset);
+    }
+    
+    const geo=isHorizontal?
+      new T.BoxGeometry(segLength,WALL_HEIGHT,WALL_THICKNESS):
+      new T.BoxGeometry(WALL_THICKNESS,WALL_HEIGHT,segLength);
+    
+    const mesh=new T.Mesh(geo,wallM);
+    mesh.position.set(wx,WALL_HEIGHT/2,wz);
+    scene.add(mesh);
+    cameraBlockers.push(mesh);
+    
+    const halfX=isHorizontal?segLength/2:WALL_THICKNESS/2;
+    const halfZ=isHorizontal?WALL_THICKNESS/2:segLength/2;
+    addSolid(wx,wz,halfX,halfZ);
+  });
 }
-// Paredes exteriores (perímetro completo)
-wallAcrossX(-12,-14,14);                    // Pared sur (abajo) completa
-wallAcrossX(12,-14,14,[[6,1.9]]);          // Pared norte con puerta de entrada (ancho 1.9m)
-wallAlongZ(14,-12,12);                      // Pared este (derecha) completa
-wallAlongZ(-14,-12,12,[[7,5.5]]);          // Pared oeste (izquierda) con ventana grande
+function makeDoor(id,label,x,z,axis,width=1.8){
+  // Pivot para rotación
+  const pivot=new T.Group();
+  const doorWidth=width;
+  const doorHeight=DOOR_HEIGHT;
+  const frameWidth=doorWidth+0.12;
+  
+  if(axis==='x'){
+    // Puerta que se abre en eje X (norte-sur)
+    pivot.position.set(x-doorWidth/2,0,z);
+    
+    // Hoja de puerta
+    const leaf=new T.Mesh(new T.BoxGeometry(doorWidth,doorHeight,0.08),doorM);
+    leaf.position.set(doorWidth/2,doorHeight/2,0);
+    pivot.add(leaf);
+    
+    // Manija
+    const knob=new T.Mesh(
+      new T.SphereGeometry(0.06,10,8),
+      mat(0xd5b46a,{metalness:0.7,roughness:0.3})
+    );
+    knob.position.set(doorWidth-0.15,1.05,0.1);
+    pivot.add(knob);
+    
+    // Marcos laterales
+    const frameL=new T.Mesh(new T.BoxGeometry(0.08,DOOR_FRAME_HEIGHT,0.15),trim);
+    frameL.position.set(x-doorWidth/2-0.04,DOOR_FRAME_HEIGHT/2,z);
+    scene.add(frameL);
+    
+    const frameR=new T.Mesh(new T.BoxGeometry(0.08,DOOR_FRAME_HEIGHT,0.15),trim);
+    frameR.position.set(x+doorWidth/2+0.04,DOOR_FRAME_HEIGHT/2,z);
+    scene.add(frameR);
+    
+    // Dintel
+    const lintel=new T.Mesh(new T.BoxGeometry(frameWidth,0.1,0.15),trim);
+    lintel.position.set(x,DOOR_FRAME_HEIGHT,z);
+    scene.add(lintel);
+    
+    // Panel superior hasta el techo
+    const upperPanel=new T.Mesh(
+      new T.BoxGeometry(doorWidth,WALL_HEIGHT-DOOR_FRAME_HEIGHT-0.1,WALL_THICKNESS),
+      wallM
+    );
+    upperPanel.position.set(x,(WALL_HEIGHT+DOOR_FRAME_HEIGHT+0.1)/2,z);
+    scene.add(upperPanel);
+    cameraBlockers.push(upperPanel);
+    
+    pivot.userData.solid={
+      minX:x-doorWidth/2,
+      maxX:x+doorWidth/2,
+      minZ:z-0.08,
+      maxZ:z+0.08
+    };
+  }else{
+    // Puerta que se abre en eje Z (este-oeste)
+    pivot.position.set(x,0,z-doorWidth/2);
+    
+    // Hoja de puerta
+    const leaf=new T.Mesh(new T.BoxGeometry(0.08,doorHeight,doorWidth),doorM);
+    leaf.position.set(0,doorHeight/2,doorWidth/2);
+    pivot.add(leaf);
+    
+    // Manija
+    const knob=new T.Mesh(
+      new T.SphereGeometry(0.06,10,8),
+      mat(0xd5b46a,{metalness:0.7,roughness:0.3})
+    );
+    knob.position.set(0.1,1.05,doorWidth-0.15);
+    pivot.add(knob);
+    
+    // Marcos laterales
+    const frameL=new T.Mesh(new T.BoxGeometry(0.15,DOOR_FRAME_HEIGHT,0.08),trim);
+    frameL.position.set(x,DOOR_FRAME_HEIGHT/2,z-doorWidth/2-0.04);
+    scene.add(frameL);
+    
+    const frameR=new T.Mesh(new T.BoxGeometry(0.15,DOOR_FRAME_HEIGHT,0.08),trim);
+    frameR.position.set(x,DOOR_FRAME_HEIGHT/2,z+doorWidth/2+0.04);
+    scene.add(frameR);
+    
+    // Dintel
+    const lintel=new T.Mesh(new T.BoxGeometry(0.15,0.1,frameWidth),trim);
+    lintel.position.set(x,DOOR_FRAME_HEIGHT,z);
+    scene.add(lintel);
+    
+    // Panel superior hasta el techo
+    const upperPanel=new T.Mesh(
+      new T.BoxGeometry(WALL_THICKNESS,WALL_HEIGHT-DOOR_FRAME_HEIGHT-0.1,doorWidth),
+      wallM
+    );
+    upperPanel.position.set(x,(WALL_HEIGHT+DOOR_FRAME_HEIGHT+0.1)/2,z);
+    scene.add(upperPanel);
+    cameraBlockers.push(upperPanel);
+    
+    pivot.userData.solid={
+      minX:x-0.08,
+      maxX:x+0.08,
+      minZ:z-doorWidth/2,
+      maxZ:z+doorWidth/2
+    };
+  }
+  
+  pivot.userData.kind='door';
+  pivot.userData.label=label;
+  pivot.userData.open=false;
+  pivot.userData.angle=(axis==='z'?id==='entry':id==='west-bedroom')?-Math.PI/2:Math.PI/2;
+  
+  scene.add(pivot);
+  doors.push(pivot);
+  interactables.push(pivot);
+  cameraBlockers.push(pivot);
+}
+// ============================================
+// ARQUITECTURA DE LA CASA - DISEÑO PROFESIONAL
+// ============================================
+// Layout: 28m x 24m
+// Sala (oeste): -14 a 0 en X, 0 a 12 en Z
+// Cocina (este): 0 a 14 en X, 0 a 12 en Z  
+// Pasillo: -14 a 14 en X, -5 a 0 en Z
+// Dormitorio Oeste: -14 a -4 en X, -12 a -5 en Z
+// Dormitorio Este: 4 a 14 en X, -12 a -5 en Z
+// Baño: -4 a 4 en X, -12 a -5 en Z
 
-// Pared divisoria vertical central (sala/cocina)
-wallAlongZ(0,-12,0);                        // Desde sur hasta pasillo (sin abertura aquí)
-wallAlongZ(0,0,12,[[5.2,1.9]]);            // Desde pasillo hasta norte con puerta en z=5.2 (ancho 1.9m)
+const DOOR_W=1.8; // Ancho estándar de puerta
 
-// Pared divisoria horizontal (pasillo)
-wallAcrossX(0,-14,0,[[-2.2,1.9],[2.2,1.9]]);  // Lado oeste con dos puertas (ancho 1.9m cada una)
-wallAcrossX(0,0,14);                           // Lado este (cerrado, continuación hacia cocina)
+// PERÍMETRO EXTERIOR (sin juntas, paredes continuas)
+createWall(-14,-12,14,-12,[]); // Sur completa
+createWall(-14,12,14,12,[{pos:20,width:DOOR_W}]); // Norte con entrada (pos relativa desde -14)
+createWall(-14,-12,-14,12,[{pos:19,width:5.5}]); // Oeste con ventana
+createWall(14,-12,14,12,[]); // Este completa
 
-// Paredes dormitorios (en z=-5 con aberturas para puertas)
-wallAlongZ(-4,-12,-5);                      // Dormitorio oeste - pared sur completa
-wallAlongZ(-4,-5,0,[[-2.5,1.9]]);          // Dormitorio oeste - pared norte con puerta (ancho 1.9m)
-wallAlongZ(4,-12,-5);                       // Dormitorio este - pared sur completa
-wallAlongZ(4,-5,0,[[-2.5,1.9]]);           // Dormitorio este - pared norte con puerta (ancho 1.9m)
+// DIVISORIA SALA-COCINA (vertical en x=0)
+createWall(0,-12,0,12,[{pos:17.2,width:DOOR_W}]); // Una sola pared continua con abertura en z=5.2
 
-// Pared baño (cierra el fondo entre dormitorios)
-wallAcrossX(-5,-4,4,[[0,1.9]]);            // Pared baño con puerta (ancho 1.9m)
+// DIVISORIA PASILLO (horizontal en z=0)
+createWall(-14,0,14,0,[
+  {pos:11.8,width:DOOR_W}, // Puerta sala-pasillo en x=-2.2
+  {pos:16.2,width:DOOR_W}  // Puerta cocina-pasillo en x=2.2
+]);
 
-// Puertas (ancho estándar 1.8m para que encajen en aberturas de 1.9m)
-makeDoor('entry','entrada principal','z',6,12,1.8);
-makeDoor('living-kitchen','sala y cocina','x',0,5.2,1.8);
-makeDoor('living-hall','sala y pasillo','z',-2.2,0,1.8);
-makeDoor('kitchen-hall','cocina y pasillo','z',2.2,0,1.8);
-makeDoor('west-bedroom','dormitorio oeste','x',-4,-2.5,1.8);
-makeDoor('east-bedroom','dormitorio este','x',4,-2.5,1.8);
-makeDoor('bathroom','baño','z',0,-5,1.8);
+// PAREDES DORMITORIO OESTE
+createWall(-14,-12,-4,-12,[]); // Sur
+createWall(-4,-12,-4,0,[{pos:9.5,width:DOOR_W}]); // Este con puerta en z=-2.5
+
+// PAREDES DORMITORIO ESTE  
+createWall(4,-12,14,-12,[]); // Sur
+createWall(4,-12,4,0,[{pos:9.5,width:DOOR_W}]); // Oeste con puerta en z=-2.5
+
+// PARED BAÑO (horizontal en z=-5)
+createWall(-4,-5,4,-5,[{pos:4,width:DOOR_W}]); // Puerta en centro (x=0)
+
+// PUERTAS (orden de parámetros ajustado: id, label, x, z, axis, width)
+makeDoor('entry','entrada principal',6,12,'z',DOOR_W);
+makeDoor('living-kitchen','sala y cocina',0,5.2,'x',DOOR_W);
+makeDoor('living-hall','sala y pasillo',-2.2,0,'z',DOOR_W);
+makeDoor('kitchen-hall','cocina y pasillo',2.2,0,'z',DOOR_W);
+makeDoor('west-bedroom','dormitorio oeste',-4,-2.5,'x',DOOR_W);
+makeDoor('east-bedroom','dormitorio este',4,-2.5,'x',DOOR_W);
+makeDoor('bathroom','baño',0,-5,'z',DOOR_W);
 const windowGlass=new T.Mesh(new T.PlaneGeometry(5.5,2.8),new T.MeshBasicMaterial({color:0x172b48}));windowGlass.position.set(-13.88,2.6,7);windowGlass.rotation.y=Math.PI/2;scene.add(windowGlass);
 for(const [z,y,w,h] of [[4.25,2.6,.1,3],[9.75,2.6,.1,3],[7,1.1,5.6,.1],[7,4.1,5.6,.1],[7,2.6,.08,2.9]]){
   const f=new T.Mesh(new T.BoxGeometry(.14,h,w),trim);f.position.set(-13.82,y,z);scene.add(f);
