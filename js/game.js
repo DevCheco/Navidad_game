@@ -69,22 +69,37 @@ function makeDoor(id,label,axis,x,z,width=1.8){
   pivot.userData.angle=(axis==='z'?id==='entry':id==='west-bedroom')?-Math.PI/2:Math.PI/2;
   scene.add(pivot);doors.push(pivot);interactables.push(pivot);cameraBlockers.push(pivot);
 }
-wallAcrossX(-12,-14,14);
-wallAcrossX(12,-14,14,[[6,2.2]]);
-wallAlongZ(14,-12,12);
-wallAlongZ(-14,-12,12,[[7,5.5]]);
-wallAlongZ(0,0,12,[[5.2,2.2]]);
-wallAcrossX(0,-14,14,[[-2.2,2.2],[2.2,2.2]]);
-wallAlongZ(-4,-5,0,[[-2.5,2.2]]);
-wallAlongZ(4,-5,0,[[-2.5,2.2]]);
-wallAcrossX(-5,-4,4,[[0,2.2]]);
-makeDoor('entry','entrada principal','z',6,12);
-makeDoor('living-kitchen','sala y cocina','x',0,5.2);
-makeDoor('living-hall','sala y pasillo','z',-2.2,0);
-makeDoor('kitchen-hall','cocina y pasillo','z',2.2,0);
-makeDoor('west-bedroom','dormitorio oeste','x',-4,-2.5);
-makeDoor('east-bedroom','dormitorio este','x',4,-2.5);
-makeDoor('bathroom','baño','z',0,-5);
+// Paredes exteriores (perímetro completo)
+wallAcrossX(-12,-14,14);                    // Pared sur (abajo) completa
+wallAcrossX(12,-14,14,[[6,1.9]]);          // Pared norte con puerta de entrada (ancho 1.9m)
+wallAlongZ(14,-12,12);                      // Pared este (derecha) completa
+wallAlongZ(-14,-12,12,[[7,5.5]]);          // Pared oeste (izquierda) con ventana grande
+
+// Pared divisoria vertical central (sala/cocina)
+wallAlongZ(0,-12,0);                        // Desde sur hasta pasillo (sin abertura aquí)
+wallAlongZ(0,0,12,[[5.2,1.9]]);            // Desde pasillo hasta norte con puerta en z=5.2 (ancho 1.9m)
+
+// Pared divisoria horizontal (pasillo)
+wallAcrossX(0,-14,0,[[-2.2,1.9],[2.2,1.9]]);  // Lado oeste con dos puertas (ancho 1.9m cada una)
+wallAcrossX(0,0,14);                           // Lado este (cerrado, continuación hacia cocina)
+
+// Paredes dormitorios (en z=-5 con aberturas para puertas)
+wallAlongZ(-4,-12,-5);                      // Dormitorio oeste - pared sur completa
+wallAlongZ(-4,-5,0,[[-2.5,1.9]]);          // Dormitorio oeste - pared norte con puerta (ancho 1.9m)
+wallAlongZ(4,-12,-5);                       // Dormitorio este - pared sur completa
+wallAlongZ(4,-5,0,[[-2.5,1.9]]);           // Dormitorio este - pared norte con puerta (ancho 1.9m)
+
+// Pared baño (cierra el fondo entre dormitorios)
+wallAcrossX(-5,-4,4,[[0,1.9]]);            // Pared baño con puerta (ancho 1.9m)
+
+// Puertas (ancho estándar 1.8m para que encajen en aberturas de 1.9m)
+makeDoor('entry','entrada principal','z',6,12,1.8);
+makeDoor('living-kitchen','sala y cocina','x',0,5.2,1.8);
+makeDoor('living-hall','sala y pasillo','z',-2.2,0,1.8);
+makeDoor('kitchen-hall','cocina y pasillo','z',2.2,0,1.8);
+makeDoor('west-bedroom','dormitorio oeste','x',-4,-2.5,1.8);
+makeDoor('east-bedroom','dormitorio este','x',4,-2.5,1.8);
+makeDoor('bathroom','baño','z',0,-5,1.8);
 const windowGlass=new T.Mesh(new T.PlaneGeometry(5.5,2.8),new T.MeshBasicMaterial({color:0x172b48}));windowGlass.position.set(-13.88,2.6,7);windowGlass.rotation.y=Math.PI/2;scene.add(windowGlass);
 for(const [z,y,w,h] of [[4.25,2.6,.1,3],[9.75,2.6,.1,3],[7,1.1,5.6,.1],[7,4.1,5.6,.1],[7,2.6,.08,2.9]]){
   const f=new T.Mesh(new T.BoxGeometry(.14,h,w),trim);f.position.set(-13.82,y,z);scene.add(f);
