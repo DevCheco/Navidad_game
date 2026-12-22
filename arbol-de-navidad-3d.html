@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Árbol de Navidad 3D</title>
-  <link rel="stylesheet" href="/css/style.css?v=4">
+  <link rel="stylesheet" href="/css/style.css?v=5">
 </head>
 <body>
 
@@ -15,6 +15,10 @@
   <div id="hint"></div>
   <div id="msg"></div>
   <div id="bar"></div>
+
+  <!-- Control de música navideña -->
+  <div id="musicControl" title="Música navideña (M para activar/desactivar)">🎵</div>
+  <audio id="christmasMusic" loop></audio>
 
   <div id="emotes" aria-label="Emotes del personaje"></div>
 
@@ -29,7 +33,7 @@
     <p>
       <b>WASD</b> mover (Shift corre) · <b>Espacio</b> saltar · <b>Mouse</b> mirar · <b>E</b> abrir/recoger<br>
       <b>V</b> cambiar de vista · <b>Q/R</b> girar sin bloqueo del cursor · <b>G/H/J/K</b> bailar/reír/beso/saludar<br>
-      <b>8</b> elegir regalo, apunta a una superficie cerca del árbol y haz clic · <b>1–8</b> objetos · <b>L</b> luces · <b>Enter</b> chat · <b>Esc</b> pausa
+      <b>8</b> elegir regalo, apunta a una superficie cerca del árbol y haz clic · <b>1–8</b> objetos · <b>L</b> luces · <b>M</b> música · <b></b>Enter</b> chat · <b>Esc</b> pausa
     </p>
     <div id="lobby">
       <label>Nombre <input id="playerName" maxlength="18" value="Jugador"></label>
@@ -98,7 +102,7 @@
   <script src="/js/vendor/three.min.js?v=4"></script>
 
   <!-- Lógica principal del juego -->
-  <script src="/js/game.js?v=4"></script>
+  <script src="/js/game.js?v=5"></script>
 
 </body>
 </html>

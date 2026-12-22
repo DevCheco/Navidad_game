@@ -959,3 +959,100 @@ function loop(){
 }
 loop();
 })();
+
+
+// ============================================
+// SISTEMA DE MÚSICA NAVIDEÑA
+// ============================================
+const musicElement = document.getElementById('christmasMusic');
+const musicControl = document.getElementById('musicControl');
+
+// Lista de canciones navideñas (URLs de música libre de derechos)
+const christmasSongs = [
+  'https://cdn.pixabay.com/download/audio/2021/11/23/audio_8d0e57c813.mp3', // Jingle Bells
+  'https://cdn.pixabay.com/download/audio/2022/11/15/audio_a010c99922.mp3', // Carol of the Bells
+  'https://cdn.pixabay.com/download/audio/2021/11/23/audio_1534fb3d8c.mp3', // We Wish You a Merry Christmas
+  'https://cdn.pixabay.com/download/audio/2022/11/22/audio_ab93874339.mp3', // Silent Night
+  'https://cdn.pixabay.com/download/audio/2022/11/15/audio_1e9ec0e6d7.mp3'  // Deck the Halls
+];
+
+let currentSongIndex = -1;
+let musicEnabled = false;
+let musicVolume = 0.3; // Volumen inicial (30%)
+
+// Función para reproducir una canción aleatoria
+function playRandomChristmasSong() {
+  if (!musicEnabled || christmasSongs.length === 0) return;
+  
+  // Seleccionar canción aleatoria (evitar repetir la misma)
+  let newIndex;
+  do {
+    newIndex = Math.floor(Math.random() * christmasSongs.length);
+  } while (newIndex === currentSongIndex && christmasSongs.length > 1);
+  
+  currentSongIndex = newIndex;
+  musicElement.src = christmasSongs[currentSongIndex];
+  musicElement.volume = musicVolume;
+  
+  // Intentar reproducir
+  const playPromise = musicElement.play();
+  if (playPromise !== undefined) {
+    playPromise.catch(error => {
+      console.log('No se pudo reproducir música automáticamente:', error);
+      musicEnabled = false;
+      updateMusicControl();
+    });
+  }
+}
+
+// Función para actualizar el estado visual del control
+function updateMusicControl() {
+  if (musicEnabled && !musicElement.paused) {
+    musicControl.classList.add('playing');
+    musicControl.classList.remove('muted');
+    musicControl.textContent = '🎵';
+  } else {
+    musicControl.classList.remove('playing');
+    musicControl.classList.add('muted');
+    musicControl.textContent = '🔇';
+  }
+}
+
+// Toggle de música con clic en el control
+musicControl.addEventListener('click', () => {
+  musicEnabled = !musicEnabled;
+  
+  if (musicEnabled) {
+    playRandomChristmasSong();
+  } else {
+    musicElement.pause();
+    musicElement.currentTime = 0;
+  }
+  
+  updateMusicControl();
+});
+
+// Cuando termina una canción, reproducir otra aleatoria
+musicElement.addEventListener('ended', () => {
+  if (musicEnabled) {
+    playRandomChristmasSong();
+  }
+});
+
+// Error al cargar música
+musicElement.addEventListener('error', () => {
+  console.log('Error al cargar canción, intentando con otra...');
+  if (musicEnabled) {
+    setTimeout(playRandomChristmasSong, 1000);
+  }
+});
+
+// Tecla M para toggle de música
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyM' && !e.repeat) {
+    musicControl.click();
+  }
+});
+
+// Inicializar estado visual
+updateMusicControl();
