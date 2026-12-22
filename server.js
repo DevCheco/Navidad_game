@@ -232,6 +232,18 @@ webSockets.on('connection', socket => {
       if (!state) return;
       socket.player.state = state;
       broadcast(socket.room, { type: 'player-state', id: socket.player.id, state }, socket.player.id);
+    } else if (message.type === 'chat' && socket.player) {
+      const text = typeof message.text === 'string'
+        ? message.text.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120)
+        : '';
+      if (text) {
+        broadcast(socket.room, {
+          type: 'chat',
+          id: socket.player.id,
+          name: socket.player.name,
+          text
+        }, socket.player.id);
+      }
     } else if (message.type === 'event' && socket.player) {
       handleEvent(socket, message.event);
     }

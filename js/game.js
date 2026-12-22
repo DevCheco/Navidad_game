@@ -292,6 +292,58 @@ for(const [type,emote] of Object.entries(EMOTES)){
   button.addEventListener('click',()=>lanzarEmote(type));
   emotePanel.appendChild(button);
 }
+
+// Chat de sala: panel de mensajes, entrada con Enter y burbuja sobre el avatar
+const chatUI=document.getElementById('chat'),chatLog=document.getElementById('chatLog'),chatInput=document.getElementById('chatInput');
+let chatAbierto=false;
+function agregarChat(nombre,texto){
+  const div=document.createElement('div');div.className='chat-msg';
+  const quien=document.createElement('span');quien.className='chat-name';quien.textContent=nombre;
+  div.append(quien,document.createTextNode(' '+texto));
+  chatLog.appendChild(div);
+  while(chatLog.children.length>8)chatLog.removeChild(chatLog.firstChild);
+}
+function retirarChatBubble(personaje){
+  const icono=personaje.userData.chatIcon;
+  if(!icono)return;
+  personaje.remove(icono);icono.material.map.dispose();icono.material.dispose();
+  personaje.userData.chatIcon=null;
+}
+function mostrarChat(personaje,texto){
+  retirarChatBubble(personaje);clearTimeout(personaje.userData.chatTimer);
+  const lienzo=document.createElement('canvas');lienzo.width=512;lienzo.height=96;
+  const g=lienzo.getContext('2d');
+  g.fillStyle='#fff9e8';g.beginPath();g.roundRect(6,6,500,66,18);g.fill();
+  g.strokeStyle='#d2aa4f';g.lineWidth=4;g.stroke();
+  g.beginPath();g.moveTo(428,70);g.lineTo(446,92);g.lineTo(458,68);g.closePath();g.fillStyle='#fff9e8';g.fill();
+  g.fillStyle='#2a1d00';g.font='26px Arial';g.textAlign='center';g.textBaseline='middle';
+  g.fillText(texto.slice(0,40),256,40);
+  const spr=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(lienzo),transparent:true,depthTest:false}));
+  spr.position.y=3.12;spr.scale.set(2.5,.47,1);
+  personaje.add(spr);personaje.userData.chatIcon=spr;
+  personaje.userData.chatTimer=setTimeout(()=>retirarChatBubble(personaje),4200);
+}
+function abrirChat(){
+  chatAbierto=true;chatUI.classList.add('open');
+  chatInput.value='';chatInput.focus();
+}
+function cerrarChat(){
+  chatAbierto=false;chatUI.classList.remove('open');
+  chatInput.blur();
+}
+function enviarChat(){
+  const text=chatInput.value.trim().slice(0,120);
+  cerrarChat();
+  if(!text)return;
+  agregarChat(playerOptions.name,text);
+  mostrarChat(avatar,text);
+  enviarRed({type:'chat',text});
+}
+chatInput.addEventListener('keydown',e=>{
+  e.stopPropagation();
+  if(e.code==='Enter')enviarChat();
+  else if(e.code==='Escape')cerrarChat();
+});
 function leerOpcionesJugador(){
   const nameInput=document.getElementById('playerName'),colorInput=document.getElementById('avatarColor'),hatInput=document.getElementById('avatarHat'),genderInput=document.getElementById('avatarGender');
   playerOptions.name=(nameInput.value.trim()||'Jugador').slice(0,18);
@@ -352,6 +404,10 @@ function manejarMensajeRed(message){
     connectionUI.textContent='Sala '+currentRoom+' · '+(remotePlayers.size+1)+' jugador(es)';
   }else if(message.type==='player-state'){
     const other=remotePlayers.get(message.id);if(other)other.state=message.state;
+  }else if(message.type==='chat'){
+    agregarChat(message.name||'Jugador',message.text);
+    const other=remotePlayers.get(message.id);
+    if(other)mostrarChat(other.avatar,message.text);
   }else if(message.type==='player-left'){
     const other=remotePlayers.get(message.id);if(other){scene.remove(other.avatar);remotePlayers.delete(message.id);}
     connectionUI.textContent=currentRoom?'Sala '+currentRoom+' · '+(remotePlayers.size+1)+' jugador(es)':'';
@@ -515,7 +571,10 @@ document.addEventListener('mousemove',e=>{
   actualizarAim(e.clientX,e.clientY);
   const cross=document.getElementById('cross');cross.style.left=e.clientX+'px';cross.style.top=e.clientY+'px';
 });
-document.addEventListener('keydown',e=>{keys[e.code]=true;
+document.addEventListener('keydown',e=>{
+  if(chatAbierto)return;
+  if(e.code==='Enter'&&playing){e.preventDefault();abrirChat();return;}
+  keys[e.code]=true;
   if(e.code==='Space'){e.preventDefault();if(playing&&enSuelo){velocidadVertical=6.2;enSuelo=false;}}
   if(e.code==='KeyV'&&!e.repeat){viewMode=viewMode==='first'?'third':'first';avatar.visible=viewMode==='third';msg(viewMode==='third'?'Vista en tercera persona':'Vista en primera persona');}
   if(!e.repeat&&EMOTE_KEYS[e.code])lanzarEmote(EMOTE_KEYS[e.code]);

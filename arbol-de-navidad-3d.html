@@ -18,13 +18,18 @@
 
   <div id="emotes" aria-label="Emotes del personaje"></div>
 
+  <div id="chat" aria-label="Chat de la sala">
+    <div id="chatLog" role="log" aria-live="polite"></div>
+    <input id="chatInput" maxlength="120" placeholder="Escribe tu mensaje…" autocomplete="off">
+  </div>
+
   <div id="ov">
     <h1>Una Navidad en casa</h1>
     <p>Explora la casa, abre puertas y completa encargos para preparar la Navidad.</p>
     <p>
       <b>WASD</b> mover (Shift corre) · <b>Espacio</b> saltar · <b>Mouse</b> mirar · <b>E</b> abrir/recoger<br>
       <b>V</b> cambiar de vista · <b>Q/R</b> girar sin bloqueo del cursor · <b>G/H/J/K</b> bailar/reír/beso/saludar<br>
-      <b>8</b> elegir regalo, apunta a una superficie cerca del árbol y haz clic · <b>1–8</b> objetos · <b>L</b> luces · <b>Esc</b> pausa
+      <b>8</b> elegir regalo, apunta a una superficie cerca del árbol y haz clic · <b>1–8</b> objetos · <b>L</b> luces · <b>Enter</b> chat · <b>Esc</b> pausa
     </p>
     <div id="lobby">
       <label>Nombre <input id="playerName" maxlength="18" value="Jugador"></label>

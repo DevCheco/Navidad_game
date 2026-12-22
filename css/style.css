@@ -283,3 +283,60 @@ canvas {
   display: block;
   font-size: 1.3rem;
 }
+
+/* --- Chat de la sala --- */
+#chat {
+  position: fixed;
+  left: 12px;
+  bottom: 84px;
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+
+#chatLog {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 168px;
+  overflow: hidden;
+}
+
+.chat-msg {
+  background: #0b1220dd;
+  border: 1px solid #ffffff24;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font: .85rem/1.35 Arial, sans-serif;
+  color: #fff4dc;
+  word-break: break-word;
+}
+
+.chat-msg .chat-name {
+  color: #f5c542;
+  font-weight: 700;
+}
+
+#chatInput {
+  display: none;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #6e7c8f;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #0b1220ee;
+  color: #fff4dc;
+  font: .9rem Arial, sans-serif;
+  pointer-events: auto;
+}
+
+#chat.open {
+  display: flex;
+  pointer-events: auto;
+}
+
+#chat.open #chatInput {
+  display: block;
+}
