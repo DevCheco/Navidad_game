@@ -33,7 +33,45 @@
     </p>
     <div id="lobby">
       <label>Nombre <input id="playerName" maxlength="18" value="Jugador"></label>
-      <label>Ropa <input id="avatarColor" type="color" value="#3a7bd6"></label>
+      <label>Personaje
+        <select id="avatarGender">
+          <option value="female">Mujer</option>
+          <option value="male">Hombre</option>
+        </select>
+      </label>
+      <div class="lobby-sep">Arma tu look</div>
+      <label>Camisa
+        <select id="shirtStyle">
+          <option value="lisa">Lisa</option>
+          <option value="rayas">A rayas</option>
+          <option value="sudadera">Sudadera</option>
+        </select>
+      </label>
+      <label>Color camisa <input id="shirtColor" type="color" value="#3a7bd6"></label>
+      <label>Pantalón
+        <select id="pantsStyle">
+          <option value="largo">Largo</option>
+          <option value="corto">Corto</option>
+          <option value="falda">Falda</option>
+        </select>
+      </label>
+      <label>Color pantalón <input id="pantsColor" type="color" value="#303b4b"></label>
+      <label>Zapatos
+        <select id="shoeStyle">
+          <option value="clasico">Clásicos</option>
+          <option value="botas">Botas</option>
+          <option value="deportivo">Deportivos</option>
+        </select>
+      </label>
+      <label>Color zapatos <input id="shoeColor" type="color" value="#252321"></label>
+      <label>Gafas
+        <select id="glasses">
+          <option value="ninguna">Ninguna</option>
+          <option value="redondas">Redondas</option>
+          <option value="sol">De sol</option>
+          <option value="cuadradas">Cuadradas</option>
+        </select>
+      </label>
       <label>Gorro
         <select id="avatarHat">
           <option value="red">Navideño</option>
@@ -41,10 +79,11 @@
           <option value="none">Sin gorro</option>
         </select>
       </label>
-      <label>Personaje
-        <select id="avatarGender">
-          <option value="female">Mujer</option>
-          <option value="male">Hombre</option>
+      <label>Bufanda
+        <select id="scarf">
+          <option value="ninguna">Ninguna</option>
+          <option value="roja">Roja</option>
+          <option value="verde">Verde</option>
         </select>
       </label>
       <label>Sala <input id="roomCode" maxlength="6" placeholder="Código"></label>

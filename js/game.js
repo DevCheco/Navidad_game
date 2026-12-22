@@ -152,7 +152,7 @@ objetoEncargo('cocoa','chocolate caliente',7,.81,3.4);
 objetoEncargo('delivery','bandeja de la sala',-4.2,.42,7);
 let sel=0,lucesOn=true;
 let viewMode='first';
-const playerOptions={name:'Jugador',color:0x3a7bd6,hat:'red',gender:'female'};
+const playerOptions={name:'Jugador',gender:'female',hat:'red',shirtColor:0x3a7bd6,shirtStyle:'lisa',pantsColor:0x303b4b,pantsStyle:'largo',shoeColor:0x252321,shoeStyle:'clasico',glasses:'ninguna',scarf:'ninguna'};
 const EMOTES={
   dance:{label:'Bailar',emoji:'💃',key:'G'},
   laugh:{label:'Reír',emoji:'😂',key:'H'},
@@ -160,15 +160,16 @@ const EMOTES={
   wave:{label:'Saludar',emoji:'👋',key:'K'}
 };
 const EMOTE_KEYS={KeyG:'dance',KeyH:'laugh',KeyJ:'kiss',KeyK:'wave'};
-// Personaje estilo Roblox: cuerpo por bloques, manos visibles y rasgos distintos por género
-function crearAvatar(nombre,color,gorro,genero){
+// Personaje estilo Roblox: cuerpo por bloques, manos visibles y look configurable
+function crearAvatar(opciones){
+  const o=Object.assign({name:'Jugador',gender:'female',hat:'red',shirtColor:0x3a7bd6,shirtStyle:'lisa',pantsColor:0x303b4b,pantsStyle:'largo',shoeColor:0x252321,shoeStyle:'clasico',glasses:'ninguna',scarf:'ninguna'},opciones||{});
   const root=new T.Group();
-  const femenino=genero==='female';
-  const ropa=mat(color,{roughness:.78});
+  const femenino=o.gender==='female';
+  const ropa=mat(o.shirtColor,{roughness:.78});
   const piel=mat(0xc78d68,{roughness:.85});
-  const pantalon=mat(femenino?0x503d6b:0x303b4b,{roughness:.82});
+  const pantalon=mat(o.pantsColor,{roughness:.82});
   const peloMat=mat(femenino?0x5a3220:0x3b2b1e,{roughness:.9});
-  const zapato=mat(femenino?0x6b2d3c:0x252321,{roughness:.8});
+  const zapato=mat(o.shoeColor,{roughness:.8});
   const ojosMat=new T.MeshBasicMaterial({color:0x24201d});
   const bocaMat=new T.MeshBasicMaterial({color:femenino?0xc4455f:0x70392b});
   const brazos=[],piernas=[];
@@ -176,6 +177,13 @@ function crearAvatar(nombre,color,gorro,genero){
   const ancho=femenino?.5:.62;
   const cuerpo=new T.Group();cuerpo.position.y=1.07;root.add(cuerpo);
   cuerpo.add(new T.Mesh(new T.BoxGeometry(ancho,.7,.32),ropa));
+  if(o.shirtStyle==='rayas')for(const y of [.2,.04,-.12]){
+    const franja=new T.Mesh(new T.BoxGeometry(ancho+.012,.07,.332),mat(0xf5f0e6,{roughness:.7}));franja.position.y=y;cuerpo.add(franja);
+  }
+  if(o.shirtStyle==='sudadera'){
+    const bolsillo=new T.Mesh(new T.BoxGeometry(ancho*.5,.16,.05),ropa);bolsillo.position.set(0,-.14,-.17);cuerpo.add(bolsillo);
+    const capucha=new T.Mesh(new T.BoxGeometry(.3,.18,.14),ropa);capucha.position.set(0,.4,.2);cuerpo.add(capucha);
+  }
   if(femenino){
     const cintura=new T.Mesh(new T.BoxGeometry(ancho*.84,.14,.3),mat(0xffffff,{roughness:.6}));cintura.position.y=-.3;cuerpo.add(cintura);
   }else{
@@ -212,21 +220,49 @@ function crearAvatar(nombre,color,gorro,genero){
     const cono=new T.Mesh(new T.ConeGeometry(.21,.4,14),mat(colorGorro,{roughness:.8}));cono.position.y=.55;cabeza.add(cono);
     const pomp=new T.Mesh(new T.SphereGeometry(.07,8,8),mat(0xfff1d8));pomp.position.y=.78;cabeza.add(pomp);
   }
+  // Gafas: de sol o con marco (redondas/cuadradas) sobre la cara
+  if(o.glasses==='sol'){
+    const lente=new T.Mesh(new T.BoxGeometry(.42,.12,.03),new T.MeshBasicMaterial({color:0x1a1a1f}));lente.position.set(0,.05,-fondoCara-.03);cabeza.add(lente);
+    for(const x of [-.22,.22]){const patilla=new T.Mesh(new T.BoxGeometry(.04,.03,.14),mat(0x24201d));patilla.position.set(x,.05,.05);cabeza.add(patilla);}
+  }else if(o.glasses==='redondas'||o.glasses==='cuadradas'){
+    const marco=mat(0x24201d,{roughness:.5});
+    const lenteMat=new T.MeshBasicMaterial({color:0xbfe6ff,transparent:true,opacity:.4});
+    const w=o.glasses==='cuadradas'?.12:.1,h=o.glasses==='cuadradas'?.1:.09;
+    for(const x of [-.1,.1]){
+      const aro=new T.Mesh(new T.BoxGeometry(w,h,.02),marco);aro.position.set(x,.04,-fondoCara-.028);cabeza.add(aro);
+      const cristal=new T.Mesh(new T.BoxGeometry(w-.03,h-.03,.012),lenteMat);cristal.position.set(x,.04,-fondoCara-.034);cabeza.add(cristal);
+    }
+    const puente=new T.Mesh(new T.BoxGeometry(.05,.02,.02),marco);puente.position.set(0,.045,-fondoCara-.028);cabeza.add(puente);
+  }
+  // Bufanda navideña alrededor del cuello
+  if(o.scarf!=='ninguna'){
+    const mBuf=mat(o.scarf==='verde'?0x2e7d4f:0xb93439,{roughness:.85});
+    const anillo=new T.Mesh(new T.BoxGeometry(.27,.12,.27),mBuf);anillo.position.y=1.53;root.add(anillo);
+    const punta=new T.Mesh(new T.BoxGeometry(.12,.3,.05),mBuf);punta.position.set(.05,1.33,-.15);root.add(punta);
+  }
   // Extremidades con pivote en cadera/hombro y manos al final de cada brazo
+  const largoPantalon=o.pantsStyle==='corto'?.3:o.pantsStyle==='falda'?.16:.6;
+  const altoZapato=o.shoeStyle==='botas'?.26:.12;
   for(const lado of [-1,1]){
     const pierna=new T.Group();pierna.position.set(lado*.14,.72,0);root.add(pierna);
-    const muslo=new T.Mesh(new T.BoxGeometry(.2,.62,.24),pantalon);muslo.position.y=-.31;pierna.add(muslo);
-    const pie=new T.Mesh(new T.BoxGeometry(.22,.12,.32),zapato);pie.position.set(0,-.64,-.04);pierna.add(pie);
+    const muslo=new T.Mesh(new T.BoxGeometry(.2,largoPantalon,.24),pantalon);muslo.position.y=-.1-largoPantalon/2;pierna.add(muslo);
+    const pielTop=-.1-largoPantalon-.02,pielBottom=o.shoeStyle==='botas'?-.46:-.58,pielAlto=pielTop-pielBottom;
+    if(pielAlto>0){const pantorrilla=new T.Mesh(new T.BoxGeometry(.19,pielAlto,.23),piel);pantorrilla.position.y=(pielTop+pielBottom)/2;pierna.add(pantorrilla);}
+    const pie=new T.Mesh(new T.BoxGeometry(.22,altoZapato,.32),zapato);pie.position.set(0,pielBottom-altoZapato/2,-.04);pierna.add(pie);
+    if(o.shoeStyle==='deportivo'){const suela=new T.Mesh(new T.BoxGeometry(.23,.05,.33),mat(0xf5f0e6));suela.position.set(0,-.695,-.04);pierna.add(suela);}
     piernas.push(pierna);
     const brazo=new T.Group();brazo.position.set(lado*(ancho/2+.1),1.36,0);root.add(brazo);
-    const manga=new T.Mesh(new T.BoxGeometry(.16,.44,.2),ropa);manga.position.y=-.2;brazo.add(manga);
+    const manga=new T.Mesh(new T.BoxGeometry(o.shirtStyle==='sudadera'?.18:.16,.44,.2),ropa);manga.position.y=-.2;brazo.add(manga);
     const antebrazo=new T.Mesh(new T.BoxGeometry(.15,.14,.18),piel);antebrazo.position.y=-.46;brazo.add(antebrazo);
     const mano=new T.Mesh(new T.BoxGeometry(.18,.16,.2),piel);mano.position.y=-.6;brazo.add(mano);
     brazos.push(brazo);
   }
+  if(o.pantsStyle==='falda'){
+    const falda=new T.Mesh(new T.BoxGeometry(ancho+.16,.3,.44),pantalon);falda.position.y=.6;root.add(falda);
+  }
   const labelCanvas=document.createElement('canvas');labelCanvas.width=256;labelCanvas.height=64;
   const ctx=labelCanvas.getContext('2d');ctx.fillStyle='#0b1220cc';ctx.beginPath();ctx.roundRect(4,4,248,56,16);ctx.fill();
-  ctx.fillStyle='#fff4dc';ctx.font='bold 30px Arial';ctx.textAlign='center';ctx.fillText(nombre.slice(0,18),128,43);
+  ctx.fillStyle='#fff4dc';ctx.font='bold 30px Arial';ctx.textAlign='center';ctx.fillText(o.name.slice(0,18),128,43);
   const label=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(labelCanvas),transparent:true,depthTest:false}));
   label.position.y=2.72;label.scale.set(1.7,.43,1);root.add(label);
   const emoteCanvas=document.createElement('canvas');emoteCanvas.width=128;emoteCanvas.height=128;
@@ -280,7 +316,7 @@ function mostrarEmote(personaje,type,startedAt=clock.elapsedTime){
   personaje.userData.emote={type,startedAt};
 }
 let jugador=new T.Vector3(-7,0,10.5);
-let avatar=crearAvatar(playerOptions.name,playerOptions.color,playerOptions.hat,playerOptions.gender);scene.add(avatar);avatar.visible=false;
+let avatar=crearAvatar(playerOptions);scene.add(avatar);avatar.visible=false;
 let networkSocket=null,networkId=null,currentRoom='',remotePlayers=new Map(),applyingRemote=false;
 const connectionUI=document.getElementById('connection');
 const emotePanel=document.getElementById('emotes');
@@ -345,12 +381,19 @@ chatInput.addEventListener('keydown',e=>{
   else if(e.code==='Escape')cerrarChat();
 });
 function leerOpcionesJugador(){
-  const nameInput=document.getElementById('playerName'),colorInput=document.getElementById('avatarColor'),hatInput=document.getElementById('avatarHat'),genderInput=document.getElementById('avatarGender');
-  playerOptions.name=(nameInput.value.trim()||'Jugador').slice(0,18);
-  playerOptions.color=parseInt(colorInput.value.slice(1),16);
-  playerOptions.hat=hatInput.value;
-  playerOptions.gender=genderInput.value;
-  scene.remove(avatar);avatar=crearAvatar(playerOptions.name,playerOptions.color,playerOptions.hat,playerOptions.gender);scene.add(avatar);avatar.visible=viewMode==='third';
+  const valor=id=>document.getElementById(id).value;
+  playerOptions.name=(valor('playerName').trim()||'Jugador').slice(0,18);
+  playerOptions.gender=valor('avatarGender');
+  playerOptions.hat=valor('avatarHat');
+  playerOptions.shirtColor=parseInt(valor('shirtColor').slice(1),16);
+  playerOptions.shirtStyle=valor('shirtStyle');
+  playerOptions.pantsColor=parseInt(valor('pantsColor').slice(1),16);
+  playerOptions.pantsStyle=valor('pantsStyle');
+  playerOptions.shoeColor=parseInt(valor('shoeColor').slice(1),16);
+  playerOptions.shoeStyle=valor('shoeStyle');
+  playerOptions.glasses=valor('glasses');
+  playerOptions.scarf=valor('scarf');
+  scene.remove(avatar);avatar=crearAvatar(playerOptions);scene.add(avatar);avatar.visible=viewMode==='third';
 }
 function enviarRed(message){
   if(networkSocket?.readyState===WebSocket.OPEN)networkSocket.send(JSON.stringify(message));
@@ -364,7 +407,7 @@ function lanzarEmote(type){
 function crearRemoto(player){
   let other=remotePlayers.get(player.id);
   if(!other){
-    other={avatar:crearAvatar(player.name,player.color,player.hat,player.gender),state:player.state||{x:-7,y:0,z:10.5,yaw:0}};
+    other={avatar:crearAvatar(player),state:player.state||{x:-7,y:0,z:10.5,yaw:0}};
     scene.add(other.avatar);remotePlayers.set(player.id,other);
   }
   if(player.state)other.state=player.state;
@@ -530,7 +573,7 @@ function conectarSala(action){
     networkSocket=new WebSocket(`${protocol}//${location.host}/multiplayer`);
   }catch(error){connectionUI.textContent='No se pudo iniciar la conexión: '+error.message;return;}
   networkSocket.addEventListener('open',()=>{
-    networkSocket.send(JSON.stringify({type:'join',action,room:document.getElementById('roomCode').value,name:playerOptions.name,color:playerOptions.color,hat:playerOptions.hat,gender:playerOptions.gender}));
+    networkSocket.send(JSON.stringify({type:'join',action,room:document.getElementById('roomCode').value,...playerOptions}));
   });
   networkSocket.addEventListener('message',event=>{
     try{manejarMensajeRed(JSON.parse(event.data));}
@@ -549,9 +592,8 @@ document.getElementById('offlineStart').addEventListener('click',entrarSinConexi
 document.getElementById('createRoom').addEventListener('click',()=>conectarSala('create'));
 document.getElementById('joinRoom').addEventListener('click',()=>conectarSala('join'));
 document.getElementById('playerName').addEventListener('change',leerOpcionesJugador);
-document.getElementById('avatarColor').addEventListener('input',leerOpcionesJugador);
-document.getElementById('avatarHat').addEventListener('change',leerOpcionesJugador);
-document.getElementById('avatarGender').addEventListener('change',leerOpcionesJugador);
+for(const id of ['shirtColor','pantsColor','shoeColor'])document.getElementById(id).addEventListener('input',leerOpcionesJugador);
+for(const id of ['avatarGender','avatarHat','shirtStyle','pantsStyle','shoeStyle','glasses','scarf'])document.getElementById(id).addEventListener('change',leerOpcionesJugador);
 document.addEventListener('pointerlockchange',()=>{
   const wasLocked=locked;
   locked=document.pointerLockElement===ren.domElement;

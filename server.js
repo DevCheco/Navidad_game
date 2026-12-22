@@ -57,6 +57,14 @@ function cleanName(value) {
     : 'Jugador';
 }
 
+function cleanColor(value) {
+  return Number.isInteger(value) ? Math.max(0, Math.min(0xffffff, value)) : null;
+}
+
+function oneOf(value, allowed, fallback) {
+  return allowed.includes(value) ? value : fallback;
+}
+
 function finite(value, min, max) {
   return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : null;
 }
@@ -124,13 +132,23 @@ function handleJoin(socket, message) {
     return;
   }
   const id = randomUUID();
+  const look = {
+    gender: oneOf(message.gender, ['male', 'female'], 'female'),
+    hat: oneOf(message.hat, ['red', 'gold', 'none'], 'red'),
+    shirtColor: cleanColor(message.shirtColor) ?? 0x3a7bd6,
+    shirtStyle: oneOf(message.shirtStyle, ['lisa', 'rayas', 'sudadera'], 'lisa'),
+    pantsColor: cleanColor(message.pantsColor) ?? 0x303b4b,
+    pantsStyle: oneOf(message.pantsStyle, ['largo', 'corto', 'falda'], 'largo'),
+    shoeColor: cleanColor(message.shoeColor) ?? 0x252321,
+    shoeStyle: oneOf(message.shoeStyle, ['clasico', 'botas', 'deportivo'], 'clasico'),
+    glasses: oneOf(message.glasses, ['ninguna', 'redondas', 'sol', 'cuadradas'], 'ninguna'),
+    scarf: oneOf(message.scarf, ['ninguna', 'roja', 'verde'], 'ninguna')
+  };
   const player = {
     id,
     socket,
     name: cleanName(message.name),
-    color: Number.isInteger(message.color) ? Math.max(0, Math.min(0xffffff, message.color)) : 0x3a7bd6,
-    hat: ['red', 'gold', 'none'].includes(message.hat) ? message.hat : 'red',
-    gender: ['male', 'female'].includes(message.gender) ? message.gender : 'female',
+    ...look,
     state: spawns[room.players.size % spawns.length]
   };
   socket.player = player;
@@ -141,12 +159,12 @@ function handleJoin(socket, message) {
     id,
     room: code,
     spawn: player.state,
-    players: [...room.players.values()].map(({ id: playerId, name, color, hat, gender, state }) => ({ id: playerId, name, color, hat, gender, state })),
+    players: [...room.players.values()].map(({ id: playerId, socket, ...rest }) => ({ id: playerId, ...rest })),
     game: { mission: room.game.mission, doors: room.game.doors, items: [...room.game.items.values()] }
   });
   broadcast(room, {
     type: 'player-joined',
-    player: { id, name: player.name, color: player.color, hat: player.hat, gender: player.gender, state: player.state }
+    player: { id, name: player.name, ...look, state: player.state }
   }, id);
 }
 
