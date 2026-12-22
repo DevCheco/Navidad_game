@@ -95,7 +95,6 @@ function makeDoor(id,label,x,z,axis,width=1.8){
   const pivot=new T.Group();
   const doorWidth=width;
   const doorHeight=DOOR_HEIGHT;
-  const frameWidth=doorWidth+0.12;
   const doorThick=0.08;
   
   if(axis==='z'){
@@ -115,21 +114,7 @@ function makeDoor(id,label,x,z,axis,width=1.8){
     knob.position.set(doorWidth-0.15,1.05,0.1);
     pivot.add(knob);
     
-    // Marcos laterales (postes verticales a los lados)
-    const frameL=new T.Mesh(new T.BoxGeometry(0.08,DOOR_FRAME_HEIGHT,0.15),trim);
-    frameL.position.set(x-doorWidth/2-0.04,DOOR_FRAME_HEIGHT/2,z);
-    scene.add(frameL);
-    
-    const frameR=new T.Mesh(new T.BoxGeometry(0.08,DOOR_FRAME_HEIGHT,0.15),trim);
-    frameR.position.set(x+doorWidth/2+0.04,DOOR_FRAME_HEIGHT/2,z);
-    scene.add(frameR);
-    
-    // Dintel (horizontal arriba)
-    const lintel=new T.Mesh(new T.BoxGeometry(frameWidth,0.1,0.15),trim);
-    lintel.position.set(x,DOOR_FRAME_HEIGHT,z);
-    scene.add(lintel);
-    
-    // Panel superior hasta el techo (mismo ancho que la puerta, delgado como la pared)
+    // Panel superior hasta el techo (sin marcos decorativos para evitar z-fighting)
     const upperH=WALL_HEIGHT-DOOR_FRAME_HEIGHT-0.1;
     const upperPanel=new T.Mesh(
       new T.BoxGeometry(doorWidth,upperH,WALL_THICKNESS),
@@ -162,21 +147,7 @@ function makeDoor(id,label,x,z,axis,width=1.8){
     knob.position.set(0.1,1.05,doorWidth-0.15);
     pivot.add(knob);
     
-    // Marcos laterales (postes verticales a los lados)
-    const frameL=new T.Mesh(new T.BoxGeometry(0.15,DOOR_FRAME_HEIGHT,0.08),trim);
-    frameL.position.set(x,DOOR_FRAME_HEIGHT/2,z-doorWidth/2-0.04);
-    scene.add(frameL);
-    
-    const frameR=new T.Mesh(new T.BoxGeometry(0.15,DOOR_FRAME_HEIGHT,0.08),trim);
-    frameR.position.set(x,DOOR_FRAME_HEIGHT/2,z+doorWidth/2+0.04);
-    scene.add(frameR);
-    
-    // Dintel (horizontal arriba)
-    const lintel=new T.Mesh(new T.BoxGeometry(0.15,0.1,frameWidth),trim);
-    lintel.position.set(x,DOOR_FRAME_HEIGHT,z);
-    scene.add(lintel);
-    
-    // Panel superior hasta el techo (delgado en X, ancho como la puerta en Z)
+    // Panel superior hasta el techo (sin marcos decorativos para evitar z-fighting)
     const upperH=WALL_HEIGHT-DOOR_FRAME_HEIGHT-0.1;
     const upperPanel=new T.Mesh(
       new T.BoxGeometry(WALL_THICKNESS,upperH,doorWidth),
