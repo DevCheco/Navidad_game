@@ -1368,7 +1368,7 @@ async function toggleVoice() {
   }
 }
 
-// Click en control de voz
+// Click en control de voz (opcional, también funciona con tecla T)
 voiceControl.addEventListener('click', (e) => {
   e.stopPropagation();
   if (!currentRoom) {
@@ -1376,6 +1376,17 @@ voiceControl.addEventListener('click', (e) => {
     return;
   }
   toggleVoice();
+});
+
+// Tecla T para activar/desactivar micrófono
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyT' && !e.repeat && !chatAbierto) {
+    if (!currentRoom) {
+      msg('Únete a una sala para usar el chat de voz', 2500);
+      return;
+    }
+    toggleVoice();
+  }
 });
 
 // Detectar cuando un jugador habla (visualización)
@@ -1406,15 +1417,13 @@ function detectSpeaking() {
 }
 
 // Iniciar detección de voz cuando se active
-voiceControl.addEventListener('click', () => {
-  if (voiceEnabled) {
-    detectSpeaking();
-  }
-});
+if (voiceEnabled) {
+  detectSpeaking();
+}
 
 // Inicializar estado visual
 voiceControl.classList.add('muted');
 voiceIcon.textContent = '🔇';
 voiceStatus.textContent = 'Desactivado';
 
-console.log('🎤 Sistema de chat de voz inicializado');
+console.log('🎤 Sistema de chat de voz inicializado (Tecla T para activar/desactivar)');
