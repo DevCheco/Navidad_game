@@ -8,6 +8,7 @@ const GAME_FILE = path.join(__dirname, 'arbol-de-navidad-3d.html');
 const MAX_PLAYERS = 8;
 const ROOM_CODE_LENGTH = 5;
 const rooms = new Map();
+const validEmotes = new Set(['dance', 'laugh', 'kiss', 'wave']);
 const validDoors = new Set([
   'entrada principal',
   'sala y cocina',
@@ -163,6 +164,8 @@ function handleEvent(socket, event) {
     event.item = item;
   } else if (event.action === 'item-remove' && typeof event.id === 'string') {
     room.game.items.delete(event.id);
+  } else if (event.action === 'emote' && validEmotes.has(event.emote)) {
+    event.playerId = socket.player.id;
   } else {
     rejectEvent(socket, 'No se pudo sincronizar el cambio de juego.');
     return;

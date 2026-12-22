@@ -30,11 +30,16 @@ canvas{display:block}
 #lobby button{cursor:pointer;background:#f5c542;color:#2a1d00;border:0;font-weight:700}
 #lobby button.secondary{background:#dce4ec}
 #connection{flex-basis:100%;min-height:1.2em}
+#emotes{position:fixed;left:12px;bottom:12px;display:none;gap:6px;padding:7px;background:#0b1220dd;border:1px solid #ffffff24;border-radius:12px;font: .8rem Arial,sans-serif}
+#emotes button{min-width:48px;padding:7px 8px;border:1px solid #52647a;border-radius:8px;background:#24344a;color:#fff4dc;cursor:pointer}
+#emotes button:hover{border-color:#f5c542;background:#3a3420}
+#emotes button span{display:block;font-size:1.3rem}
 </style></head><body>
 <div id="cross"></div><div id="prog"></div><div id="mission"></div><div id="room"></div><div id="hint"></div><div id="msg"></div><div id="bar"></div>
+<div id="emotes" aria-label="Emotes del personaje"></div>
 <div id="ov"><h1>Una Navidad en casa</h1>
 <p>Explora la casa, abre puertas y completa encargos para preparar la Navidad.</p>
-<p><b>WASD</b> mover (Shift corre) · <b>Espacio</b> saltar · <b>Mouse</b> mirar · <b>E</b> abrir/recoger<br><b>V</b> cambiar entre primera y tercera persona · <b>Q/R</b> girar sin bloqueo del cursor<br><b>8</b> elegir regalo, apunta a una superficie cerca del árbol y haz clic · <b>1–8</b> objetos · <b>L</b> luces · <b>Esc</b> pausa</p>
+<p><b>WASD</b> mover (Shift corre) · <b>Espacio</b> saltar · <b>Mouse</b> mirar · <b>E</b> abrir/recoger<br><b>V</b> cambiar de vista · <b>Q/R</b> girar sin bloqueo del cursor · <b>G/H/J/K</b> bailar/reír/beso/saludar<br><b>8</b> elegir regalo, apunta a una superficie cerca del árbol y haz clic · <b>1–8</b> objetos · <b>L</b> luces · <b>Esc</b> pausa</p>
 <div id="lobby">
   <label>Nombre <input id="playerName" maxlength="18" value="Jugador"></label>
   <label>Ropa <input id="avatarColor" type="color" value="#3a7bd6"></label>
@@ -207,6 +212,13 @@ objetoEncargo('delivery','bandeja de la sala',-4.2,.42,7);
 let sel=0,lucesOn=true;
 let viewMode='first';
 const playerOptions={name:'Jugador',color:0x3a7bd6,hat:'red'};
+const EMOTES={
+  dance:{label:'Bailar',emoji:'💃',key:'G'},
+  laugh:{label:'Reír',emoji:'😂',key:'H'},
+  kiss:{label:'Beso',emoji:'😘',key:'J'},
+  wave:{label:'Saludar',emoji:'👋',key:'K'}
+};
+const EMOTE_KEYS={KeyG:'dance',KeyH:'laugh',KeyJ:'kiss',KeyK:'wave'};
 function crearAvatar(nombre,color,gorro){
   const root=new T.Group();
   const ropa=mat(color,{roughness:.78}),piel=mat(0xc78d68,{roughness:.85}),pantalon=mat(0x303b4b,{roughness:.82}),zapato=mat(0x252321,{roughness:.8});
@@ -234,18 +246,69 @@ function crearAvatar(nombre,color,gorro){
   ctx.fillStyle='#fff4dc';ctx.font='bold 30px Arial';ctx.textAlign='center';ctx.fillText(nombre.slice(0,18),128,43);
   const label=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(labelCanvas),transparent:true,depthTest:false}));
   label.position.y=2.62;label.scale.set(1.7,.43,1);root.add(label);
-  root.userData.limbs={arms:brazos,legs:piernas};
+  const emoteCanvas=document.createElement('canvas');emoteCanvas.width=128;emoteCanvas.height=128;
+  const emoteContext=emoteCanvas.getContext('2d');
+  const emoteTexture=new T.CanvasTexture(emoteCanvas);
+  const emoteIcon=new T.Sprite(new T.SpriteMaterial({map:emoteTexture,transparent:true,depthTest:false}));
+  emoteIcon.position.y=3;emoteIcon.scale.set(.72,.72,1);emoteIcon.visible=false;root.add(emoteIcon);
+  root.userData.limbs={arms:brazos,legs:piernas,body:cuerpo,head:cabeza,emoteIcon,emoteContext,emoteTexture};
   return root;
 }
 function animarAvatar(personaje,tiempo,activo){
-  const swing=activo?Math.sin(tiempo*8)*.42:0,limbs=personaje.userData.limbs;
+  const limbs=personaje.userData.limbs,emote=personaje.userData.emote;
+  const elapsed=emote?tiempo-emote.startedAt:0,emoteActive=!!emote&&elapsed<5;
+  if(emote&&!emoteActive)personaje.userData.emote=null;
+  limbs.emoteIcon.visible=emoteActive;
+  limbs.body.rotation.set(0,0,0);limbs.head.rotation.set(0,0,0);
+  limbs.arms.forEach((arm,index)=>{arm.rotation.set(0,0,index===0?-.08:.08);});
+  const swing=activo?Math.sin(tiempo*8)*.42:0;
   limbs.arms[0].rotation.x=swing;limbs.arms[1].rotation.x=-swing;
   limbs.legs[0].rotation.x=-swing;limbs.legs[1].rotation.x=swing;
+  if(!emoteActive)return;
+  const beat=Math.sin(elapsed*10),pulse=Math.sin(elapsed*16);
+  if(emote.type==='dance'){
+    limbs.arms[0].rotation.z=-1.05+beat*.2;limbs.arms[1].rotation.z=1.05-beat*.2;
+    limbs.arms[0].rotation.x=beat*.45;limbs.arms[1].rotation.x=-beat*.45;
+    limbs.legs[0].rotation.x=beat*.55;limbs.legs[1].rotation.x=-beat*.55;
+    limbs.body.rotation.z=beat*.12;
+  }else if(emote.type==='laugh'){
+    limbs.arms[0].rotation.z=.9;limbs.arms[1].rotation.z=-.9;
+    limbs.arms[0].rotation.x=.45;limbs.arms[1].rotation.x=.45;
+    limbs.body.rotation.x=pulse*.09;limbs.head.rotation.x=-.12+Math.abs(pulse)*.12;
+  }else if(emote.type==='kiss'){
+    limbs.arms[1].rotation.z=-.85;limbs.arms[1].rotation.x=-.65;
+    limbs.head.rotation.x=-.18+Math.max(0,beat)*.08;
+    limbs.body.rotation.z=-.04;
+  }else if(emote.type==='wave'){
+    limbs.arms[1].rotation.z=-1.48+beat*.16;limbs.arms[1].rotation.x=-.15;
+    limbs.arms[0].rotation.x=0;
+  }
+}
+function mostrarEmote(personaje,type,startedAt=clock.elapsedTime){
+  const definition=EMOTES[type];if(!definition)return;
+  const {emoteContext,emoteTexture}=personaje.userData.limbs;
+  emoteContext.clearRect(0,0,128,128);
+  emoteContext.fillStyle='#fff9e8';emoteContext.beginPath();emoteContext.roundRect(8,8,112,104,28);emoteContext.fill();
+  emoteContext.strokeStyle='#d2aa4f';emoteContext.lineWidth=5;emoteContext.stroke();
+  emoteContext.beginPath();emoteContext.moveTo(76,108);emoteContext.lineTo(96,124);emoteContext.lineTo(99,105);emoteContext.fill();
+  emoteContext.font='72px "Segoe UI Emoji", sans-serif';emoteContext.textAlign='center';emoteContext.textBaseline='middle';
+  emoteContext.fillText(definition.emoji,64,62);
+  emoteTexture.needsUpdate=true;
+  personaje.userData.emote={type,startedAt};
 }
 let jugador=new T.Vector3(-7,0,10.5);
 let avatar=crearAvatar(playerOptions.name,playerOptions.color,playerOptions.hat);scene.add(avatar);avatar.visible=false;
 let networkSocket=null,networkId=null,currentRoom='',remotePlayers=new Map(),applyingRemote=false;
 const connectionUI=document.getElementById('connection');
+const emotePanel=document.getElementById('emotes');
+for(const [type,emote] of Object.entries(EMOTES)){
+  const button=document.createElement('button');
+  button.type='button';button.title=emote.label+' ('+emote.key+')';button.setAttribute('aria-label',emote.label+' ('+emote.key+')');
+  const icon=document.createElement('span');icon.textContent=emote.emoji;
+  button.append(icon,document.createTextNode(emote.label));
+  button.addEventListener('click',()=>lanzarEmote(type));
+  emotePanel.appendChild(button);
+}
 function leerOpcionesJugador(){
   const nameInput=document.getElementById('playerName'),colorInput=document.getElementById('avatarColor'),hatInput=document.getElementById('avatarHat');
   playerOptions.name=(nameInput.value.trim()||'Jugador').slice(0,18);
@@ -255,6 +318,12 @@ function leerOpcionesJugador(){
 }
 function enviarRed(message){
   if(networkSocket?.readyState===WebSocket.OPEN)networkSocket.send(JSON.stringify(message));
+}
+function lanzarEmote(type){
+  if(!EMOTES[type])return;
+  mostrarEmote(avatar,type);
+  msg(EMOTES[type].label+' · '+EMOTES[type].emoji,1200);
+  enviarRed({type:'event',event:{action:'emote',emote:type}});
 }
 function crearRemoto(player){
   let other=remotePlayers.get(player.id);
@@ -310,6 +379,9 @@ function manejarMensajeRed(message){
     else if(event.action==='item-add')aplicarItemCompartido(event.item);
     else if(event.action==='item-remove'){
       const item=items.find(i=>i.userData.id===event.id);if(item){retirar(item,true);progreso();}
+    }else if(event.action==='emote'){
+      const other=remotePlayers.get(event.playerId);
+      if(other)mostrarEmote(other.avatar,event.emote);
     }
     applyingRemote=false;
   }
@@ -400,6 +472,7 @@ const hint=document.getElementById('hint');
 function modoCursor(){if(!playing||locked)return;ov.style.display='none';msg('Modo cursor: mueve el mouse para apuntar; Q/R gira la vista.',4500);}
 function comenzarPartida(intentarBloqueo=true){
   playing=true;ov.style.display='none';
+  emotePanel.style.display='flex';
   document.getElementById('cross').style.display='block';
   if(!intentarBloqueo){modoCursor();return;}
   try{
@@ -442,7 +515,7 @@ document.addEventListener('pointerlockchange',()=>{
   const wasLocked=locked;
   locked=document.pointerLockElement===ren.domElement;
   if(locked){playing=true;ov.style.display='none';document.getElementById('cross').style.display='block';}
-  else if(wasLocked&&playing){playing=false;ov.style.display='flex';}
+  else if(wasLocked&&playing){playing=false;ov.style.display='flex';emotePanel.style.display='none';}
 });
 document.addEventListener('pointerlockerror',modoCursor);
 function actualizarAim(clientX,clientY){
@@ -460,9 +533,10 @@ document.addEventListener('mousemove',e=>{
 document.addEventListener('keydown',e=>{keys[e.code]=true;
   if(e.code==='Space'){e.preventDefault();if(playing&&enSuelo){velocidadVertical=6.2;enSuelo=false;}}
   if(e.code==='KeyV'&&!e.repeat){viewMode=viewMode==='first'?'third':'first';avatar.visible=viewMode==='third';msg(viewMode==='third'?'Vista en tercera persona':'Vista en primera persona');}
+  if(!e.repeat&&EMOTE_KEYS[e.code])lanzarEmote(EMOTE_KEYS[e.code]);
   const n=parseInt(e.key);if(n>=1&&n<=TOOLS.length){sel=n-1;marcar();}
   if(e.code==='KeyE'&&!e.repeat)interactuar();
-  if(e.code==='Escape'&&playing&&!locked){playing=false;ov.style.display='flex';}
+  if(e.code==='Escape'&&playing&&!locked){playing=false;ov.style.display='flex';emotePanel.style.display='none';}
   if(e.code==='KeyL'){lucesOn=!lucesOn;msg(lucesOn?'Luces encendidas':'Luces apagadas');}});
 document.addEventListener('keyup',e=>keys[e.code]=false);
 document.addEventListener('wheel',e=>{if(!locked)return;sel=(sel+(e.deltaY>0?1:TOOLS.length-1))%TOOLS.length;marcar();});
@@ -535,6 +609,7 @@ function actualizarPista(){
 }
 document.addEventListener('mousedown',e=>{
   if(!playing)return;
+  if(e.target.closest('#emotes'))return;
   if(!locked)actualizarAim(e.clientX,e.clientY);
   if(e.button===2){
     const h=apunta(items)[0];

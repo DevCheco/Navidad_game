@@ -21,5 +21,6 @@ Los códigos de sala no son persistentes y no hay cuentas de usuario: comparte e
 
 - `WASD`: moverse; `Shift`: correr; `Espacio`: saltar.
 - `V`: alternar primera y tercera persona; `E`: interactuar.
+- `G/H/J/K`: bailar, reír, dar un beso y saludar. También se pueden usar los botones de emotes en pantalla.
 - `1–8`: elegir decoración; `L`: encender o apagar luces.
 - En tercera persona se puede ver el avatar; nombre, color de ropa y gorro se eligen en la pantalla inicial.
