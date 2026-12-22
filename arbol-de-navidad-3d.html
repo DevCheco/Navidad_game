@@ -65,7 +65,7 @@ const l2=new T.PointLight(0xffd5a0,1.1,18);l2.position.set(7,3.4,6);scene.add(l2
 const l3=new T.PointLight(0xc8d7ff,.8,16);l3.position.set(0,3.2,-7);scene.add(l3);
 
 const mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o||{}));
-const wallSolids=[],furnitureSolids=[],floorTargets=[],doors=[],interactables=[];
+const wallSolids=[],furnitureSolids=[],floorTargets=[],cameraBlockers=[],doors=[],interactables=[];
 const wallM=mat(0xe0e4e6,{roughness:.9}),trim=mat(0x343b43,{metalness:.45,roughness:.45}),doorM=mat(0x806044,{roughness:.65});
 const floor=new T.Mesh(new T.PlaneGeometry(28,24),mat(0x9b958b,{roughness:.72}));floor.rotation.x=-Math.PI/2;scene.add(floor);floorTargets.push(floor);
 const patio=new T.Mesh(new T.PlaneGeometry(14,9),mat(0x69716e,{roughness:.9}));patio.rotation.x=-Math.PI/2;patio.position.set(6,.005,16.5);scene.add(patio);floorTargets.push(patio);
@@ -86,11 +86,11 @@ function addSolid(x,z,halfX,halfZ){wallSolids.push({minX:x-halfX,maxX:x+halfX,mi
 function addFurnitureSolid(x,z,halfX,halfZ,top){furnitureSolids.push({minX:x-halfX,maxX:x+halfX,minZ:z-halfZ,maxZ:z+halfZ,top});}
 function wallSegmentX(z,a,b){
   if(b-a<.02)return;
-  const m=new T.Mesh(new T.BoxGeometry(b-a,5.2,.18),wallM);m.position.set((a+b)/2,2.6,z);scene.add(m);addSolid((a+b)/2,z,(b-a)/2,.12);
+  const m=new T.Mesh(new T.BoxGeometry(b-a,5.2,.18),wallM);m.position.set((a+b)/2,2.6,z);scene.add(m);addSolid((a+b)/2,z,(b-a)/2,.12);cameraBlockers.push(m);
 }
 function wallSegmentZ(x,a,b){
   if(b-a<.02)return;
-  const m=new T.Mesh(new T.BoxGeometry(.18,5.2,b-a),wallM);m.position.set(x,2.6,(a+b)/2);scene.add(m);addSolid(x,(b+a)/2,.12,(b-a)/2);
+  const m=new T.Mesh(new T.BoxGeometry(.18,5.2,b-a),wallM);m.position.set(x,2.6,(a+b)/2);scene.add(m);addSolid(x,(b+a)/2,.12,(b-a)/2);cameraBlockers.push(m);
 }
 function wallAcrossX(z,start,end,openings=[]){
   let at=start;
@@ -121,7 +121,7 @@ function makeDoor(id,label,axis,x,z,width=1.8){
   }
   pivot.userData.kind='door';pivot.userData.label=label;pivot.userData.open=false;
   pivot.userData.angle=(axis==='z'?id==='entry':id==='west-bedroom')?-Math.PI/2:Math.PI/2;
-  scene.add(pivot);doors.push(pivot);interactables.push(pivot);
+  scene.add(pivot);doors.push(pivot);interactables.push(pivot);cameraBlockers.push(pivot);
 }
 wallAcrossX(-12,-14,14);
 wallAcrossX(12,-14,14,[[6,2.2]]);
@@ -144,7 +144,7 @@ for(const [z,y,w,h] of [[4.25,2.6,.1,3],[9.75,2.6,.1,3],[7,1.1,5.6,.1],[7,4.1,5.
   const f=new T.Mesh(new T.BoxGeometry(.14,h,w),trim);f.position.set(-13.82,y,z);scene.add(f);
 }
 function furniture(x,z,w,h,d,color){
-  const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(color,{roughness:.75}));m.position.set(x,h/2,z);scene.add(m);addFurnitureSolid(x,z,w/2,d/2,h);floorTargets.push(m);
+  const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(color,{roughness:.75}));m.position.set(x,h/2,z);scene.add(m);addFurnitureSolid(x,z,w/2,d/2,h);floorTargets.push(m);cameraBlockers.push(m);
   return m;
 }
 furniture(-11,3.5,4,.9,1.2,0x46525b);
@@ -154,7 +154,7 @@ furniture(7,3.4,2.4,.8,1.6,0x765d49);
 furniture(-9,-8,4,.55,2.8,0xc0b29d);
 furniture(9,-8,4,.55,2.8,0xc0b29d);
 furniture(-2.4,-9,2.5,.75,1,0xe3e5e2);
-const tub=new T.Mesh(new T.BoxGeometry(3,.62,1.5),mat(0xe6e8e5,{roughness:.35}));tub.position.set(1.9,.31,-9.2);scene.add(tub);addFurnitureSolid(1.9,-9.2,1.5,.75,.62);floorTargets.push(tub);
+const tub=new T.Mesh(new T.BoxGeometry(3,.62,1.5),mat(0xe6e8e5,{roughness:.35}));tub.position.set(1.9,.31,-9.2);scene.add(tub);addFurnitureSolid(1.9,-9.2,1.5,.75,.62);floorTargets.push(tub);cameraBlockers.push(tub);
 const tubWell=new T.Mesh(new T.BoxGeometry(2.55,.12,1.08),mat(0xb9c9cc,{roughness:.25}));tubWell.position.set(1.9,.63,-9.2);scene.add(tubWell);
 const toilet=new T.Mesh(new T.CylinderGeometry(.24,.3,.42,18),mat(0xf0f0eb,{roughness:.3}));toilet.position.set(-2.2,.21,-7.2);scene.add(toilet);addSolid(-2.2,-7.2,.36,.36);
 const toiletTank=new T.Mesh(new T.BoxGeometry(.52,.65,.25),mat(0xf0f0eb,{roughness:.3}));toiletTank.position.set(-2.2,.33,-7.55);scene.add(toiletTank);
@@ -445,10 +445,16 @@ document.addEventListener('pointerlockchange',()=>{
   else if(wasLocked&&playing){playing=false;ov.style.display='flex';}
 });
 document.addEventListener('pointerlockerror',modoCursor);
+function actualizarAim(clientX,clientY){
+  const rect=ren.domElement.getBoundingClientRect();
+  if(!rect.width||!rect.height)return;
+  aim.x=((clientX-rect.left)/rect.width)*2-1;
+  aim.y=1-((clientY-rect.top)/rect.height)*2;
+}
 document.addEventListener('mousemove',e=>{
   if(locked){yaw-=e.movementX*.0022;pitch=Math.max(viewMode==='third'?-.5:-1.4,Math.min(viewMode==='third'?.7:1.4,pitch-e.movementY*.0022));return;}
   if(!playing)return;
-  aim.x=e.clientX/innerWidth*2-1;aim.y=1-e.clientY/innerHeight*2;
+  actualizarAim(e.clientX,e.clientY);
   const cross=document.getElementById('cross');cross.style.left=e.clientX+'px';cross.style.top=e.clientY+'px';
 });
 document.addEventListener('keydown',e=>{keys[e.code]=true;
@@ -461,7 +467,14 @@ document.addEventListener('keydown',e=>{keys[e.code]=true;
 document.addEventListener('keyup',e=>keys[e.code]=false);
 document.addEventListener('wheel',e=>{if(!locked)return;sel=(sel+(e.deltaY>0?1:TOOLS.length-1))%TOOLS.length;marcar();});
 document.addEventListener('contextmenu',e=>e.preventDefault());
-function apunta(obj,max=8){ray.far=max;ray.setFromCamera(locked?{x:0,y:0}:aim,cam);return ray.intersectObjects(obj,true);}
+function apunta(obj,max=8){
+  ray.far=max;scene.updateMatrixWorld(true);cam.updateMatrixWorld(true);
+  ray.setFromCamera(locked?{x:0,y:0}:aim,cam);
+  const hits=ray.intersectObjects(obj,true);
+  if(!hits.length)return hits;
+  const blocker=ray.intersectObjects(cameraBlockers,true)[0];
+  return blocker&&blocker.distance<hits[0].distance?[]:hits;
+}
 function rootInteractivo(hit){
   let o=hit.object;while(!interactables.includes(o))o=o.parent;return o;
 }
@@ -522,10 +535,12 @@ function actualizarPista(){
 }
 document.addEventListener('mousedown',e=>{
   if(!playing)return;
+  if(!locked)actualizarAim(e.clientX,e.clientY);
   if(e.button===2){
     const h=apunta(items)[0];
     if(h){let o=h.object;while(!items.includes(o))o=o.parent;retirar(o);progreso();}
     return;}
+  if(e.button!==0)return;
   const tool=TOOLS[sel];
   if(tool[0]==='regalo'){
     const h=apunta(floorTargets)[0];
@@ -586,9 +601,24 @@ function loop(){
   avatar.position.copy(jugador);avatar.rotation.y=yaw;
   animarAvatar(avatar,t,playing&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight));
   if(viewMode==='third'){
-    const distance=4,back=Math.cos(yaw),side=Math.sin(yaw);
-    cam.position.set(jugador.x+side*distance,jugador.y+1.9+pitch*2,jugador.z+back*distance);
-    cam.lookAt(jugador.x,jugador.y+1.1,jugador.z);
+    const distance=4,orbitOffsets=[0,.45,-.45,.85,-.85,1.25,-1.25];
+    const target=new T.Vector3(jugador.x,jugador.y+1.1,jugador.z);
+    scene.updateMatrixWorld(true);
+    let bestPosition=target.clone(),bestLength=0;
+    for(const offset of orbitOffsets){
+      const heading=yaw+offset;
+      const desired=new T.Vector3(jugador.x+Math.sin(heading)*distance,jugador.y+1.9+pitch*2,jugador.z+Math.cos(heading)*distance);
+      const boom=desired.clone().sub(target),boomLength=boom.length(),boomDirection=boom.normalize();
+      const cameraRay=new T.Raycaster(target,boomDirection,0,boomLength);
+      const obstruction=cameraRay.intersectObjects(cameraBlockers,true)[0];
+      const clearLength=obstruction?Math.max(.35,obstruction.distance-.2):boomLength;
+      if(clearLength>bestLength){
+        bestLength=clearLength;bestPosition.copy(target).addScaledVector(boomDirection,clearLength);
+      }
+      if(!obstruction)break;
+    }
+    cam.position.copy(bestPosition);
+    cam.lookAt(target);cam.updateMatrixWorld(true);
   }else{
     cam.position.set(jugador.x,jugador.y+alturaJugador,jugador.z);
     cam.rotation.set(pitch,yaw,0);
