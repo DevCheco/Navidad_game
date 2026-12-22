@@ -971,23 +971,30 @@ loop();
 
 
 // ============================================
-// SISTEMA DE MÚSICA NAVIDEÑA
+// SISTEMA DE MÚSICA VALLENATA
 // ============================================
 const musicElement = document.getElementById('christmasMusic');
 const musicControl = document.getElementById('musicControl');
 
-// Lista de canciones navideñas - Kevin MacLeod (incompetech.com) - Licensed under CC-BY 4.0
+// Lista de canciones de vallenato colombiano
 const christmasSongs = [
-  'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Jingle%20Bells.mp3',
-  'https://incompetech.com/music/royalty-free/mp3-royaltyfree/We%20Wish%20You%20a%20Merry%20Christmas.mp3',
-  'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Carol%20of%20the%20Bells.mp3',
-  'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Deck%20the%20Halls.mp3',
-  'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Silent%20Night.mp3'
+  '/canciones/01.mp3', // Diomedes Díaz - Ilusiones
+  '/canciones/02.mp3', // Inocente - Los Gigantes Del Vallenato
+  '/canciones/03.mp3', // La Verdad De Tu Amor - Miguel Morales
+  '/canciones/04.mp3', // Las Razones Del Amor - Los Diablitos
+  '/canciones/05.mp3', // Luis Mateus - Quiéreme
+  '/canciones/06.mp3', // NO PUEDO VIVIR ASI - Amin Martinez
+  '/canciones/07.mp3', // No Te Quiero Perder - Binomio de Oro
+  '/canciones/08.mp3', // No Te Vayas - Los Diablitos Del Vallenato
+  '/canciones/09.mp3', // Por Gustarte
+  '/canciones/10.mp3', // Que Pena - La Combinación Vallenata
+  '/canciones/11.mp3', // Que Vuelva - Los Diablitos
+  '/canciones/12.mp3'  // Tu Amor Es Un Milagro - Los Diablitos
 ];
 
 let currentSongIndex = 0;
 let musicEnabled = false;
-let musicVolume = 0.25; // Volumen 25%
+let musicVolume = 0.3; // Volumen 30%
 let isChangingSong = false;
 
 // Función para cargar y reproducir canción
@@ -999,11 +1006,11 @@ function playSong(index) {
   musicElement.src = christmasSongs[currentSongIndex];
   musicElement.volume = musicVolume;
   
-  console.log(`🎵 Intentando cargar canción ${currentSongIndex + 1}/${christmasSongs.length}:`, christmasSongs[currentSongIndex]);
+  console.log(`🎵 Reproduciendo canción ${currentSongIndex + 1}/${christmasSongs.length}`);
   
   musicElement.play()
     .then(() => {
-      console.log(`✅ Reproduciendo canción ${currentSongIndex + 1}/${christmasSongs.length}`);
+      console.log(`✅ Música vallenata sonando: canción ${currentSongIndex + 1}`);
       updateMusicControl();
       isChangingSong = false;
     })
@@ -1016,7 +1023,7 @@ function playSong(index) {
         setTimeout(() => playSong(currentSongIndex + 1), 1000);
       } else {
         // Si todas fallan, mostrar mensaje
-        msg('Error al cargar música navideña. Verifica tu conexión a internet.', 3000);
+        msg('Error al cargar música. Verifica la carpeta de canciones.', 3000);
         musicEnabled = false;
         updateMusicControl();
       }
@@ -1047,7 +1054,7 @@ function toggleMusic() {
     } else {
       musicElement.play();
     }
-    msg('Música navideña activada 🎵', 2000);
+    msg('Música activada 🎵', 2000);
     console.log('🎵 Música activada');
   } else {
     // Desactivar música
@@ -1089,7 +1096,7 @@ musicElement.addEventListener('loadeddata', () => {
 // Error en reproducción
 musicElement.addEventListener('error', (e) => {
   const error = musicElement.error;
-  console.error('❌ Error al cargar audio. Código:', error ? error.code : 'desconocido', 'Mensaje:', error ? error.message : 'ninguno');
+  console.error('❌ Error al cargar audio. Código:', error ? error.code : 'desconocido');
   if (musicEnabled && currentSongIndex < christmasSongs.length - 1) {
     console.log('🔄 Intentando siguiente canción...');
     setTimeout(() => playSong(currentSongIndex + 1), 1500);
@@ -1110,5 +1117,4 @@ document.addEventListener('keydown', (e) => {
 
 // Inicializar visual
 updateMusicControl();
-console.log('🎵 Sistema de música navideña inicializado con', christmasSongs.length, 'canciones de Incompetech');
-console.log('📋 URLs:', christmasSongs);
+console.log('🎵 Sistema de música inicializado con', christmasSongs.length, 'canciones de vallenato');
