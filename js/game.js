@@ -967,13 +967,13 @@ loop();
 const musicElement = document.getElementById('christmasMusic');
 const musicControl = document.getElementById('musicControl');
 
-// Lista de canciones navideñas - Música libre de derechos de FreePD
+// Lista de canciones navideñas - Kevin MacLeod (incompetech.com) - Licensed under CC-BY 4.0
 const christmasSongs = [
-  'https://files.freemusicarchive.org/storage-freemusicarchive-org/music/no_curator/Kevin_MacLeod/Impact/Kevin_MacLeod_-_01_-_Jingle_Bells.mp3',
-  'https://files.freemusicarchive.org/storage-freemusicarchive-org/music/no_curator/Kevin_MacLeod/Impact/Kevin_MacLeod_-_02_-_We_Wish_You_a_Merry_Christmas.mp3',
-  'https://files.freemusicarchive.org/storage-freemusicarchive-org/music/ccCommunity/TRG_Banks/TRG_Banks_Christmas_Album/TRG_Banks_-_01_-_Jingle_Bells.mp3',
-  'https://files.freemusicarchive.org/storage-freemusicarchive-org/music/ccCommunity/TRG_Banks/TRG_Banks_Christmas_Album/TRG_Banks_-_02_-_Silent_Night.mp3',
-  'https://files.freemusicarchive.org/storage-freemusicarchive-org/music/ccCommunity/TRG_Banks/TRG_Banks_Christmas_Album/TRG_Banks_-_05_-_Deck_the_Halls.mp3'
+  'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Jingle%20Bells.mp3',
+  'https://incompetech.com/music/royalty-free/mp3-royaltyfree/We%20Wish%20You%20a%20Merry%20Christmas.mp3',
+  'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Carol%20of%20the%20Bells.mp3',
+  'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Deck%20the%20Halls.mp3',
+  'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Silent%20Night.mp3'
 ];
 
 let currentSongIndex = 0;
@@ -990,6 +990,8 @@ function playSong(index) {
   musicElement.src = christmasSongs[currentSongIndex];
   musicElement.volume = musicVolume;
   
+  console.log(`🎵 Intentando cargar canción ${currentSongIndex + 1}/${christmasSongs.length}:`, christmasSongs[currentSongIndex]);
+  
   musicElement.play()
     .then(() => {
       console.log(`✅ Reproduciendo canción ${currentSongIndex + 1}/${christmasSongs.length}`);
@@ -1001,7 +1003,13 @@ function playSong(index) {
       isChangingSong = false;
       // Intentar siguiente canción si hay error
       if (musicEnabled && currentSongIndex < christmasSongs.length - 1) {
+        console.log('🔄 Intentando siguiente canción...');
         setTimeout(() => playSong(currentSongIndex + 1), 1000);
+      } else {
+        // Si todas fallan, mostrar mensaje
+        msg('Error al cargar música navideña. Verifica tu conexión a internet.', 3000);
+        musicEnabled = false;
+        updateMusicControl();
       }
     });
 }
@@ -1064,9 +1072,15 @@ musicElement.addEventListener('pause', () => {
   if (!musicEnabled) updateMusicControl();
 });
 
+// Cuando se carga correctamente
+musicElement.addEventListener('loadeddata', () => {
+  console.log('✅ Canción cargada correctamente');
+});
+
 // Error en reproducción
 musicElement.addEventListener('error', (e) => {
-  console.error('❌ Error al cargar audio:', e);
+  const error = musicElement.error;
+  console.error('❌ Error al cargar audio. Código:', error ? error.code : 'desconocido', 'Mensaje:', error ? error.message : 'ninguno');
   if (musicEnabled && currentSongIndex < christmasSongs.length - 1) {
     console.log('🔄 Intentando siguiente canción...');
     setTimeout(() => playSong(currentSongIndex + 1), 1500);
@@ -1087,4 +1101,5 @@ document.addEventListener('keydown', (e) => {
 
 // Inicializar visual
 updateMusicControl();
-console.log('🎵 Sistema de música navideña inicializado con', christmasSongs.length, 'canciones');
+console.log('🎵 Sistema de música navideña inicializado con', christmasSongs.length, 'canciones de Incompetech');
+console.log('📋 URLs:', christmasSongs);
