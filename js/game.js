@@ -56,8 +56,8 @@ function makeDoor(id,label,axis,x,z,width=1.8){
     const knob=new T.Mesh(new T.SphereGeometry(.06,10,8),mat(0xd5b46a,{metalness:.7,roughness:.3}));knob.position.set(width-.16,1.05,.1);pivot.add(knob);
     for(const fx of [x-width/2,x+width/2]){const f=new T.Mesh(new T.BoxGeometry(.12,2.55,.2),trim);f.position.set(fx,1.275,z);scene.add(f);}
     const top=new T.Mesh(new T.BoxGeometry(width+.12,.12,.2),trim);top.position.set(x,2.55,z);scene.add(top);
-    // Panel superior que cierra hasta el techo (altura total de pared: 5.2m, puerta: 2.55m, panel: 2.65m)
-    const upperPanel=new T.Mesh(new T.BoxGeometry(width,2.65,.18),wallM);upperPanel.position.set(x,3.925,z);scene.add(upperPanel);addSolid(x,z,width/2,.09);cameraBlockers.push(upperPanel);
+    // Panel superior que cierra hasta el techo (sin colisión para permitir paso)
+    const upperPanel=new T.Mesh(new T.BoxGeometry(width,2.65,.18),wallM);upperPanel.position.set(x,3.925,z);scene.add(upperPanel);cameraBlockers.push(upperPanel);
     pivot.userData.solid={minX:x-width/2,maxX:x+width/2,minZ:z-.16,maxZ:z+.16};
   }else{
     pivot.position.set(x,0,z-width/2);
@@ -65,8 +65,8 @@ function makeDoor(id,label,axis,x,z,width=1.8){
     const knob=new T.Mesh(new T.SphereGeometry(.06,10,8),mat(0xd5b46a,{metalness:.7,roughness:.3}));knob.position.set(.1,1.05,width-.16);pivot.add(knob);
     for(const fz of [z-width/2,z+width/2]){const f=new T.Mesh(new T.BoxGeometry(.2,2.55,.12),trim);f.position.set(x,1.275,fz);scene.add(f);}
     const top=new T.Mesh(new T.BoxGeometry(.2,.12,width+.12),trim);top.position.set(x,2.55,z);scene.add(top);
-    // Panel superior que cierra hasta el techo
-    const upperPanel=new T.Mesh(new T.BoxGeometry(.18,2.65,width),wallM);upperPanel.position.set(x,3.925,z);scene.add(upperPanel);addSolid(x,z,.09,width/2);cameraBlockers.push(upperPanel);
+    // Panel superior que cierra hasta el techo (sin colisión para permitir paso)
+    const upperPanel=new T.Mesh(new T.BoxGeometry(.18,2.65,width),wallM);upperPanel.position.set(x,3.925,z);scene.add(upperPanel);cameraBlockers.push(upperPanel);
     pivot.userData.solid={minX:x-.16,maxX:x+.16,minZ:z-width/2,maxZ:z+width/2};
   }
   pivot.userData.kind='door';pivot.userData.label=label;pivot.userData.open=false;
