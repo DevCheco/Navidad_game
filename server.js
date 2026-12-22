@@ -84,12 +84,17 @@ function cleanItem(item) {
   const branchIndex = Number.isInteger(item.branchIndex) && item.branchIndex >= 0 && item.branchIndex < 4
     ? item.branchIndex
     : null;
+  if (item.tool <= 5 && branchIndex === null) return null;
   return { id: item.id, tool: item.tool, position, normal, branchIndex };
+}
+
+function rejectEvent(socket, message) {
+  send(socket, { type: 'error', message });
 }
 
 function handleJoin(socket, message) {
   if (socket.player) {
-    send(socket, { type: 'error', message: 'Ya estás conectado a una sala.' });
+    rejectEvent(socket, 'Ya estás conectado a una sala.');
     return;
   }
   const action = message.action;
@@ -103,11 +108,11 @@ function handleJoin(socket, message) {
     room = rooms.get(code);
   }
   if (!room) {
-    send(socket, { type: 'error', message: 'No existe esa sala. Revisa el código o crea una sala nueva.' });
+    rejectEvent(socket, 'No existe esa sala. Revisa el código o crea una sala nueva.');
     return;
   }
   if (room.players.size >= MAX_PLAYERS) {
-    send(socket, { type: 'error', message: 'La sala está llena.' });
+    rejectEvent(socket, 'La sala está llena.');
     return;
   }
   const id = randomUUID();
@@ -146,12 +151,20 @@ function handleEvent(socket, event) {
     event.step = room.game.mission;
   } else if (event.action === 'item-add') {
     const item = cleanItem(event.item);
-    if (!item || (room.game.items.size >= 300 && !room.game.items.has(item.id))) return;
+    if (!item) {
+      rejectEvent(socket, 'No se pudo sincronizar la decoración: datos inválidos.');
+      return;
+    }
+    if (room.game.items.size >= 300 && !room.game.items.has(item.id)) {
+      rejectEvent(socket, 'La sala alcanzó el límite de decoraciones.');
+      return;
+    }
     room.game.items.set(item.id, item);
     event.item = item;
   } else if (event.action === 'item-remove' && typeof event.id === 'string') {
     room.game.items.delete(event.id);
   } else {
+    rejectEvent(socket, 'No se pudo sincronizar el cambio de juego.');
     return;
   }
   broadcast(room, { type: 'event', event }, socket.player.id);

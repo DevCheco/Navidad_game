@@ -383,7 +383,7 @@ function crear(tool,p,n,branch,desdeRed=false,id=null){
   }else if(t==='estrella'){
     parent=tree;o.position.set(0,4.62,-.04);
   }
-  o.userData.t=t;o.userData.id=id||`${networkId||'local'}-${crypto.randomUUID()}`;parent.add(o);items.push(o);progreso();
+  o.userData.t=t;o.userData.id=id||crypto.randomUUID();parent.add(o);items.push(o);progreso();
   if(!desdeRed&&!applyingRemote){
     enviarRed({type:'event',event:{action:'item-add',item:{id:o.userData.id,tool:TOOLS.indexOf(tool),position:{x:p.x,y:p.y,z:p.z},normal:n?{x:n.x,y:n.y,z:n.z}:null,branchIndex:branch?treeParts.indexOf(branch):null}}});
   }
