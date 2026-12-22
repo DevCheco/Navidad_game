@@ -189,12 +189,18 @@ function crearAvatar(nombre,color,gorro,genero){
   for(const x of [-.1,.1]){const eye=new T.Mesh(new T.BoxGeometry(.07,.09,.02),ojosMat);eye.position.set(x,.04,-fondoCara-.005);cabeza.add(eye);}
   const boca=new T.Mesh(new T.BoxGeometry(femenino?.16:.2,.035,.02),bocaMat);boca.position.set(0,-.12,-fondoCara-.005);cabeza.add(boca);
   if(femenino)for(const x of [-.1,.1]){const lash=new T.Mesh(new T.BoxGeometry(.1,.025,.015),ojosMat);lash.position.set(x,.1,-fondoCara-.01);cabeza.add(lash);}
-  // Peinado: melena con coleta en mujer, cabello corto en hombre
+  // Peinado: melena continua pegada a la cabeza en mujer, cabello corto en hombre
   if(femenino){
-    const cap=new T.Mesh(new T.BoxGeometry(.48,.12,.44),peloMat);cap.position.y=.24;cabeza.add(cap);
-    const nuca=new T.Mesh(new T.BoxGeometry(.44,.55,.14),peloMat);nuca.position.set(0,-.1,.25);cabeza.add(nuca);
-    const coleta=new T.Mesh(new T.BoxGeometry(.16,.34,.16),peloMat);coleta.position.set(0,.05,.34);cabeza.add(coleta);
-    for(const x of [-.24,.24]){const mechon=new T.Mesh(new T.BoxGeometry(.1,.5,.34),peloMat);mechon.position.set(x,-.12,-.02);cabeza.add(mechon);}
+    // Corona que envuelve la parte alta del cráneo (w .5 / d .46 > cabeza .44 / .4)
+    const corona=new T.Mesh(new T.BoxGeometry(.5,.16,.46),peloMat);corona.position.y=.18;cabeza.add(corona);
+    // Flequillo sobre la frente, alineado con la corona
+    const flequillo=new T.Mesh(new T.BoxGeometry(.5,.1,.1),peloMat);flequillo.position.set(0,.14,-.17);cabeza.add(flequillo);
+    // Cortinas laterales: nacen dentro de la corona y bajan junto a la cara
+    for(const x of [-.25,.25]){const cortina=new T.Mesh(new T.BoxGeometry(.1,.5,.34),peloMat);cortina.position.set(x,-.1,-.02);cabeza.add(cortina);}
+    // Masa trasera: baja desde la corona cubriendo nuca y cuello
+    const melena=new T.Mesh(new T.BoxGeometry(.5,.6,.18),peloMat);melena.position.set(0,-.08,.14);cabeza.add(melena);
+    // Coleta anclada a la masa trasera
+    const coleta=new T.Mesh(new T.BoxGeometry(.18,.4,.18),peloMat);coleta.position.set(0,-.02,.3);cabeza.add(coleta);
   }else{
     const cap=new T.Mesh(new T.BoxGeometry(.5,.1,.46),peloMat);cap.position.y=.24;cabeza.add(cap);
     const flequillo=new T.Mesh(new T.BoxGeometry(.5,.08,.1),peloMat);flequillo.position.set(0,.18,-.19);cabeza.add(flequillo);
