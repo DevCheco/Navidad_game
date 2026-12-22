@@ -214,8 +214,8 @@ function crearAvatar(opciones){
     const flequillo=new T.Mesh(new T.BoxGeometry(.5,.08,.1),peloMat);flequillo.position.set(0,.18,-.19);cabeza.add(flequillo);
   }
   // Gorro navideño apoyado sobre la cabeza
-  if(gorro!=='none'){
-    const colorGorro=gorro==='gold'?0xd1a62e:0xb93439;
+  if(o.hat!=='none'){
+    const colorGorro=o.hat==='gold'?0xd1a62e:0xb93439;
     const ala=new T.Mesh(new T.CylinderGeometry(.27,.27,.08,14),mat(colorGorro,{roughness:.8}));ala.position.y=.32;cabeza.add(ala);
     const cono=new T.Mesh(new T.ConeGeometry(.21,.4,14),mat(colorGorro,{roughness:.8}));cono.position.y=.55;cabeza.add(cono);
     const pomp=new T.Mesh(new T.SphereGeometry(.07,8,8),mat(0xfff1d8));pomp.position.y=.78;cabeza.add(pomp);
