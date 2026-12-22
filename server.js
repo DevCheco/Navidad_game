@@ -219,7 +219,7 @@ const server = http.createServer((request, response) => {
   }
   response.writeHead(200, {
     'Content-Type': asset.type,
-    'Cache-Control': 'no-cache'
+    'Cache-Control': 'no-store'
   });
   require('node:fs').createReadStream(asset.file).pipe(response);
 });

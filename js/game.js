@@ -565,7 +565,7 @@ function comenzarPartida(intentarBloqueo=true){
 }
 function entrarSinConexion(){leerOpcionesJugador();comenzarPartida();}
 function conectarSala(action){
-  leerOpcionesJugador();
+  try{leerOpcionesJugador();}catch(error){connectionUI.textContent='No se pudo leer tu personaje: '+error.message;return;}
   if(!location.host){connectionUI.textContent='Abre el juego desde el servidor Node con npm start para conectarte en línea.';return;}
   connectionUI.textContent='Conectando…';
   const protocol=location.protocol==='https:'?'wss:':'ws:';
@@ -592,8 +592,8 @@ document.getElementById('offlineStart').addEventListener('click',entrarSinConexi
 document.getElementById('createRoom').addEventListener('click',()=>conectarSala('create'));
 document.getElementById('joinRoom').addEventListener('click',()=>conectarSala('join'));
 document.getElementById('playerName').addEventListener('change',leerOpcionesJugador);
-for(const id of ['shirtColor','pantsColor','shoeColor'])document.getElementById(id).addEventListener('input',leerOpcionesJugador);
-for(const id of ['avatarGender','avatarHat','shirtStyle','pantsStyle','shoeStyle','glasses','scarf'])document.getElementById(id).addEventListener('change',leerOpcionesJugador);
+for(const id of ['shirtColor','pantsColor','shoeColor']){const el=document.getElementById(id);if(el)el.addEventListener('input',leerOpcionesJugador);}
+for(const id of ['avatarGender','avatarHat','shirtStyle','pantsStyle','shoeStyle','glasses','scarf']){const el=document.getElementById(id);if(el)el.addEventListener('change',leerOpcionesJugador);}
 document.addEventListener('pointerlockchange',()=>{
   const wasLocked=locked;
   locked=document.pointerLockElement===ren.domElement;
