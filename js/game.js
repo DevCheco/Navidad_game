@@ -165,7 +165,7 @@ function crearAvatar(nombre,color,gorro,genero){
   const root=new T.Group();
   const femenino=genero==='female';
   const ropa=mat(color,{roughness:.78});
-  const piel=mat(femenino?0xe8b48c:0xc78d68,{roughness:.85});
+  const piel=mat(0xc78d68,{roughness:.85});
   const pantalon=mat(femenino?0x503d6b:0x303b4b,{roughness:.82});
   const peloMat=mat(femenino?0x5a3220:0x3b2b1e,{roughness:.9});
   const zapato=mat(femenino?0x6b2d3c:0x252321,{roughness:.8});
