@@ -967,50 +967,75 @@ loop();
 const musicElement = document.getElementById('christmasMusic');
 const musicControl = document.getElementById('musicControl');
 
-// Lista de canciones navideñas - Usando MP3 directos de Pixabay
+// Lista de canciones navideñas - Música libre de derechos de FreePD
 const christmasSongs = [
-  'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3', // Placeholder temporal
+  'https://files.freemusicarchive.org/storage-freemusicarchive-org/music/no_curator/Kevin_MacLeod/Impact/Kevin_MacLeod_-_01_-_Jingle_Bells.mp3',
+  'https://files.freemusicarchive.org/storage-freemusicarchive-org/music/no_curator/Kevin_MacLeod/Impact/Kevin_MacLeod_-_02_-_We_Wish_You_a_Merry_Christmas.mp3',
+  'https://files.freemusicarchive.org/storage-freemusicarchive-org/music/ccCommunity/TRG_Banks/TRG_Banks_Christmas_Album/TRG_Banks_-_01_-_Jingle_Bells.mp3',
+  'https://files.freemusicarchive.org/storage-freemusicarchive-org/music/ccCommunity/TRG_Banks/TRG_Banks_Christmas_Album/TRG_Banks_-_02_-_Silent_Night.mp3',
+  'https://files.freemusicarchive.org/storage-freemusicarchive-org/music/ccCommunity/TRG_Banks/TRG_Banks_Christmas_Album/TRG_Banks_-_05_-_Deck_the_Halls.mp3'
 ];
 
+let currentSongIndex = 0;
 let musicEnabled = false;
 let musicVolume = 0.25; // Volumen 25%
+let isChangingSong = false;
 
-// Función simple para activar/desactivar música
+// Función para cargar y reproducir canción
+function playSong(index) {
+  if (isChangingSong) return;
+  isChangingSong = true;
+  
+  currentSongIndex = index % christmasSongs.length;
+  musicElement.src = christmasSongs[currentSongIndex];
+  musicElement.volume = musicVolume;
+  
+  musicElement.play()
+    .then(() => {
+      console.log(`✅ Reproduciendo canción ${currentSongIndex + 1}/${christmasSongs.length}`);
+      updateMusicControl();
+      isChangingSong = false;
+    })
+    .catch((error) => {
+      console.error('❌ Error al reproducir:', error);
+      isChangingSong = false;
+      // Intentar siguiente canción si hay error
+      if (musicEnabled && currentSongIndex < christmasSongs.length - 1) {
+        setTimeout(() => playSong(currentSongIndex + 1), 1000);
+      }
+    });
+}
+
+// Actualizar visual del control
+function updateMusicControl() {
+  if (musicEnabled && !musicElement.paused) {
+    musicControl.classList.add('playing');
+    musicControl.classList.remove('muted');
+    musicControl.textContent = '🎵';
+  } else {
+    musicControl.classList.remove('playing');
+    musicControl.classList.add('muted');
+    musicControl.textContent = '🔇';
+  }
+}
+
+// Toggle de música
 function toggleMusic() {
   musicEnabled = !musicEnabled;
   
   if (musicEnabled) {
-    // Configurar y reproducir
-    if (!musicElement.src) {
-      // Primera vez: cargar una canción de prueba
-      musicElement.src = christmasSongs[0];
-      musicElement.volume = musicVolume;
-      musicElement.loop = true;
+    // Activar música
+    if (!musicElement.src || musicElement.paused) {
+      playSong(currentSongIndex);
+    } else {
+      musicElement.play();
     }
-    
-    // Intentar reproducir
-    musicElement.play()
-      .then(() => {
-        console.log('✅ Música activada');
-        musicControl.classList.add('playing');
-        musicControl.classList.remove('muted');
-        musicControl.textContent = '🎵';
-        msg('Música activada 🎵', 2000);
-      })
-      .catch((error) => {
-        console.error('❌ Error al reproducir:', error);
-        musicEnabled = false;
-        musicControl.classList.remove('playing');
-        musicControl.classList.add('muted');
-        musicControl.textContent = '🔇';
-        msg('No se pudo activar la música. Intenta hacer clic en el icono.', 3000);
-      });
+    msg('Música navideña activada 🎵', 2000);
+    console.log('🎵 Música activada');
   } else {
-    // Pausar
+    // Desactivar música
     musicElement.pause();
-    musicControl.classList.remove('playing');
-    musicControl.classList.add('muted');
-    musicControl.textContent = '🔇';
+    updateMusicControl();
     msg('Música desactivada 🔇', 2000);
     console.log('🔇 Música desactivada');
   }
@@ -1022,15 +1047,44 @@ musicControl.addEventListener('click', (e) => {
   toggleMusic();
 });
 
-// Tecla M para toggle
+// Cuando termina una canción, reproducir la siguiente
+musicElement.addEventListener('ended', () => {
+  if (musicEnabled) {
+    console.log('🔄 Canción terminada, reproduciendo siguiente...');
+    playSong(currentSongIndex + 1);
+  }
+});
+
+// Actualizar visual cuando cambia el estado de reproducción
+musicElement.addEventListener('play', () => {
+  if (musicEnabled) updateMusicControl();
+});
+
+musicElement.addEventListener('pause', () => {
+  if (!musicEnabled) updateMusicControl();
+});
+
+// Error en reproducción
+musicElement.addEventListener('error', (e) => {
+  console.error('❌ Error al cargar audio:', e);
+  if (musicEnabled && currentSongIndex < christmasSongs.length - 1) {
+    console.log('🔄 Intentando siguiente canción...');
+    setTimeout(() => playSong(currentSongIndex + 1), 1500);
+  }
+});
+
+// Tecla M para toggle (con debounce)
+let lastMPress = 0;
 document.addEventListener('keydown', (e) => {
   if (e.code === 'KeyM' && !e.repeat) {
-    toggleMusic();
+    const now = Date.now();
+    if (now - lastMPress > 300) { // Debounce de 300ms
+      lastMPress = now;
+      toggleMusic();
+    }
   }
 });
 
 // Inicializar visual
-musicControl.classList.add('muted');
-musicControl.textContent = '🔇';
-
-console.log('🎵 Sistema de música inicializado');
+updateMusicControl();
+console.log('🎵 Sistema de música navideña inicializado con', christmasSongs.length, 'canciones');
