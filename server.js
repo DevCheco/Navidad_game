@@ -217,11 +217,20 @@ const server = http.createServer((request, response) => {
     response.end('Not found');
     return;
   }
-  response.writeHead(200, {
-    'Content-Type': asset.type,
-    'Cache-Control': 'no-store'
+  require('node:fs').stat(asset.file, (err, stats) => {
+    if (err) {
+      console.error(`File not found: ${asset.file}`, err.message);
+      response.writeHead(500);
+      response.end('File not found on server');
+      return;
+    }
+    response.writeHead(200, {
+      'Content-Type': asset.type,
+      'Cache-Control': 'no-store',
+      'Content-Length': stats.size
+    });
+    require('node:fs').createReadStream(asset.file).pipe(response);
   });
-  require('node:fs').createReadStream(asset.file).pipe(response);
 });
 
 const webSockets = new WebSocketServer({ noServer: true, maxPayload: 8192 });
