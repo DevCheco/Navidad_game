@@ -979,10 +979,30 @@ const christmasSongs = [
 let currentSongIndex = -1;
 let musicEnabled = false;
 let musicVolume = 0.3; // Volumen inicial (30%)
+let audioContext = null;
+
+// Inicializar AudioContext en la primera interacción
+function initAudioContext() {
+  if (!audioContext) {
+    try {
+      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      const source = audioContext.createMediaElementSource(musicElement);
+      source.connect(audioContext.destination);
+    } catch (error) {
+      console.log('No se pudo inicializar AudioContext:', error);
+    }
+  }
+  if (audioContext && audioContext.state === 'suspended') {
+    audioContext.resume();
+  }
+}
 
 // Función para reproducir una canción aleatoria
 function playRandomChristmasSong() {
   if (!musicEnabled || christmasSongs.length === 0) return;
+  
+  // Inicializar audio context
+  initAudioContext();
   
   // Seleccionar canción aleatoria (evitar repetir la misma)
   let newIndex;
@@ -994,15 +1014,23 @@ function playRandomChristmasSong() {
   musicElement.src = christmasSongs[currentSongIndex];
   musicElement.volume = musicVolume;
   
-  // Intentar reproducir
-  const playPromise = musicElement.play();
-  if (playPromise !== undefined) {
-    playPromise.catch(error => {
-      console.log('No se pudo reproducir música automáticamente:', error);
-      musicEnabled = false;
-      updateMusicControl();
-    });
-  }
+  // Intentar reproducir con manejo robusto de errores
+  musicElement.play().then(() => {
+    console.log('Música navideña reproduciéndose');
+    updateMusicControl();
+  }).catch(error => {
+    console.log('Error al reproducir música:', error);
+    // Reintentar después de un breve delay
+    setTimeout(() => {
+      if (musicEnabled) {
+        musicElement.play().catch(() => {
+          console.log('No se pudo reproducir después de reintentar');
+          musicEnabled = false;
+          updateMusicControl();
+        });
+      }
+    }, 500);
+  });
 }
 
 // Función para actualizar el estado visual del control
@@ -1018,39 +1046,59 @@ function updateMusicControl() {
   }
 }
 
-// Toggle de música con clic en el control
-musicControl.addEventListener('click', () => {
+// Toggle de música
+function toggleMusic() {
   musicEnabled = !musicEnabled;
   
   if (musicEnabled) {
     playRandomChristmasSong();
+    msg('Música navideña activada 🎵', 2000);
   } else {
     musicElement.pause();
     musicElement.currentTime = 0;
+    msg('Música desactivada 🔇', 2000);
   }
   
   updateMusicControl();
-});
+}
+
+// Toggle de música con clic en el control
+musicControl.addEventListener('click', toggleMusic);
 
 // Cuando termina una canción, reproducir otra aleatoria
 musicElement.addEventListener('ended', () => {
-  if (musicEnabled) {
-    playRandomChristmasSong();
-  }
-});
-
-// Error al cargar música
-musicElement.addEventListener('error', () => {
-  console.log('Error al cargar canción, intentando con otra...');
   if (musicEnabled) {
     setTimeout(playRandomChristmasSong, 1000);
   }
 });
 
+// Cuando la música se reproduce correctamente
+musicElement.addEventListener('playing', () => {
+  updateMusicControl();
+});
+
+// Cuando la música se pausa
+musicElement.addEventListener('pause', () => {
+  if (!musicEnabled) {
+    updateMusicControl();
+  }
+});
+
+// Error al cargar música
+musicElement.addEventListener('error', (e) => {
+  console.log('Error al cargar canción:', e);
+  if (musicEnabled && currentSongIndex < christmasSongs.length - 1) {
+    setTimeout(() => {
+      currentSongIndex = (currentSongIndex + 1) % christmasSongs.length;
+      playRandomChristmasSong();
+    }, 1000);
+  }
+});
+
 // Tecla M para toggle de música
 document.addEventListener('keydown', (e) => {
-  if (e.code === 'KeyM' && !e.repeat) {
-    musicControl.click();
+  if (e.code === 'KeyM' && !e.repeat && playing) {
+    toggleMusic();
   }
 });
 
