@@ -971,25 +971,25 @@ loop();
 
 
 // ============================================
-// SISTEMA DE MÚSICA VALLENATA
+// SISTEMA DE MÚSICA NAVIDEÑA
 // ============================================
 const musicElement = document.getElementById('christmasMusic');
 const musicControl = document.getElementById('musicControl');
 
-// Lista de canciones de vallenato colombiano
+// Lista de villancicos navideños - Usar archivos locales o URLs según disponibilidad
 const christmasSongs = [
-  '/canciones/01.mp3', // Diomedes Díaz - Ilusiones
-  '/canciones/02.mp3', // Inocente - Los Gigantes Del Vallenato
-  '/canciones/03.mp3', // La Verdad De Tu Amor - Miguel Morales
-  '/canciones/04.mp3', // Las Razones Del Amor - Los Diablitos
-  '/canciones/05.mp3', // Luis Mateus - Quiéreme
-  '/canciones/06.mp3', // NO PUEDO VIVIR ASI - Amin Martinez
-  '/canciones/07.mp3', // No Te Quiero Perder - Binomio de Oro
-  '/canciones/08.mp3', // No Te Vayas - Los Diablitos Del Vallenato
-  '/canciones/09.mp3', // Por Gustarte
-  '/canciones/10.mp3', // Que Pena - La Combinación Vallenata
-  '/canciones/11.mp3', // Que Vuelva - Los Diablitos
-  '/canciones/12.mp3'  // Tu Amor Es Un Milagro - Los Diablitos
+  '/canciones/01.mp3', // Reemplazar con villancicos navideños colombianos
+  '/canciones/02.mp3', // Sugerencias: Tutaina, Mi Burrito Sabanero,
+  '/canciones/03.mp3', // Los Peces en el Río, Noche de Paz,
+  '/canciones/04.mp3', // Arre Borriquito, A la Nanita Nana,
+  '/canciones/05.mp3', // Campana sobre Campana, etc.
+  '/canciones/06.mp3',
+  '/canciones/07.mp3',
+  '/canciones/08.mp3',
+  '/canciones/09.mp3',
+  '/canciones/10.mp3',
+  '/canciones/11.mp3',
+  '/canciones/12.mp3'
 ];
 
 let currentSongIndex = 0;
@@ -1006,11 +1006,11 @@ function playSong(index) {
   musicElement.src = christmasSongs[currentSongIndex];
   musicElement.volume = musicVolume;
   
-  console.log(`🎵 Reproduciendo canción ${currentSongIndex + 1}/${christmasSongs.length}`);
+  console.log(`🎄 Reproduciendo villancico ${currentSongIndex + 1}/${christmasSongs.length}`);
   
   musicElement.play()
     .then(() => {
-      console.log(`✅ Música vallenata sonando: canción ${currentSongIndex + 1}`);
+      console.log(`✅ Villancico navideño sonando: canción ${currentSongIndex + 1}`);
       updateMusicControl();
       isChangingSong = false;
     })
@@ -1023,7 +1023,7 @@ function playSong(index) {
         setTimeout(() => playSong(currentSongIndex + 1), 1000);
       } else {
         // Si todas fallan, mostrar mensaje
-        msg('Error al cargar música. Verifica la carpeta de canciones.', 3000);
+        msg('Error al cargar villancicos. Coloca archivos MP3 en /canciones/', 3000);
         musicEnabled = false;
         updateMusicControl();
       }
@@ -1054,8 +1054,8 @@ function toggleMusic() {
     } else {
       musicElement.play();
     }
-    msg('Música activada 🎵', 2000);
-    console.log('🎵 Música activada');
+    msg('Villancicos navideños activados 🎄', 2000);
+    console.log('🎄 Villancicos activados');
   } else {
     // Desactivar música
     musicElement.pause();
@@ -1074,7 +1074,7 @@ musicControl.addEventListener('click', (e) => {
 // Cuando termina una canción, reproducir la siguiente
 musicElement.addEventListener('ended', () => {
   if (musicEnabled) {
-    console.log('🔄 Canción terminada, reproduciendo siguiente...');
+    console.log('🔄 Villancico terminado, reproduciendo siguiente...');
     playSong(currentSongIndex + 1);
   }
 });
@@ -1090,15 +1090,15 @@ musicElement.addEventListener('pause', () => {
 
 // Cuando se carga correctamente
 musicElement.addEventListener('loadeddata', () => {
-  console.log('✅ Canción cargada correctamente');
+  console.log('✅ Villancico cargado correctamente');
 });
 
 // Error en reproducción
 musicElement.addEventListener('error', (e) => {
   const error = musicElement.error;
-  console.error('❌ Error al cargar audio. Código:', error ? error.code : 'desconocido');
+  console.error('❌ Error al cargar villancico. Código:', error ? error.code : 'desconocido');
   if (musicEnabled && currentSongIndex < christmasSongs.length - 1) {
-    console.log('🔄 Intentando siguiente canción...');
+    console.log('🔄 Intentando siguiente villancico...');
     setTimeout(() => playSong(currentSongIndex + 1), 1500);
   }
 });
@@ -1117,4 +1117,5 @@ document.addEventListener('keydown', (e) => {
 
 // Inicializar visual
 updateMusicControl();
-console.log('🎵 Sistema de música inicializado con', christmasSongs.length, 'canciones de vallenato');
+console.log('🎄 Sistema de villancicos navideños inicializado con', christmasSongs.length, 'canciones');
+console.log('💡 Reemplaza los archivos en /canciones/ con villancicos navideños colombianos');
