@@ -482,10 +482,19 @@ const chatUI=document.getElementById('chat'),chatLog=document.getElementById('ch
 let chatAbierto=false;
 function agregarChat(nombre,texto){
   const div=document.createElement('div');div.className='chat-msg';
-  const quien=document.createElement('span');quien.className='chat-name';quien.textContent=nombre;
-  div.append(quien,document.createTextNode(' '+texto));
+  const quien=document.createElement('span');quien.className='chat-name';quien.textContent=nombre+': ';
+  div.append(quien,document.createTextNode(texto));
   chatLog.appendChild(div);
-  while(chatLog.children.length>8)chatLog.removeChild(chatLog.firstChild);
+  
+  // Mantener máximo 15 mensajes (aumentado de 8)
+  while(chatLog.children.length>15)chatLog.removeChild(chatLog.firstChild);
+  
+  // Scroll automático al último mensaje
+  setTimeout(() => {
+    chatLog.scrollTop = chatLog.scrollHeight;
+  }, 10);
+  
+  console.log('💬 Chat:', nombre, '-', texto);
 }
 function retirarChatBubble(personaje){
   const icono=personaje.userData.chatIcon;
