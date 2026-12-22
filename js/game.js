@@ -827,7 +827,12 @@ document.addEventListener('keydown',e=>{
   const n=parseInt(e.key);if(n>=1&&n<=TOOLS.length){sel=n-1;marcar();}
   if(e.code==='KeyE'&&!e.repeat)interactuar();
   if(e.code==='Escape'&&playing&&!locked){playing=false;ov.style.display='flex';emotePanel.style.display='none';}
-  if(e.code==='KeyL'){lucesOn=!lucesOn;msg(lucesOn?'Luces encendidas':'Luces apagadas');}});
+  if(e.code==='KeyL'){lucesOn=!lucesOn;msg(lucesOn?'Luces encendidas':'Luces apagadas');}
+  if(e.code==='KeyT'&&!e.repeat){
+    if(!currentRoom){msg('Únete a una sala para usar el chat de voz',2500);return;}
+    toggleVoice();
+  }
+});});
 document.addEventListener('keyup',e=>keys[e.code]=false);
 document.addEventListener('wheel',e=>{if(!locked)return;sel=(sel+(e.deltaY>0?1:TOOLS.length-1))%TOOLS.length;marcar();});
 document.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1376,17 +1381,6 @@ voiceControl.addEventListener('click', (e) => {
     return;
   }
   toggleVoice();
-});
-
-// Tecla T para activar/desactivar micrófono
-document.addEventListener('keydown', (e) => {
-  if (e.code === 'KeyT' && !e.repeat && !chatAbierto) {
-    if (!currentRoom) {
-      msg('Únete a una sala para usar el chat de voz', 2500);
-      return;
-    }
-    toggleVoice();
-  }
 });
 
 // Detectar cuando un jugador habla (visualización)
