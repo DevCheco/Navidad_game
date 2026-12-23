@@ -1275,8 +1275,6 @@ function loop(){
     cam.rotation.set(pitch,yaw,0);
   }
   for(const other of remotePlayers.values()){
-  for(const other of remotePlayers.values()){
-  for(const other of remotePlayers.values()){
     const state=other.state,dx=state.x-other.avatar.position.x,dz=state.z-other.avatar.position.z;
     other.avatar.position.lerp(new T.Vector3(state.x,state.y,state.z),Math.min(1,dt*10));
     other.avatar.rotation.y=state.yaw||0;
