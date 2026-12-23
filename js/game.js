@@ -296,10 +296,10 @@ const fondoLadrillo=new T.Mesh(new T.BoxGeometry(3,2.5,0.2),mat(0x8b4830,{roughn
 fondoLadrillo.position.set(0,1.25,0);
 chimenea.add(fondoLadrillo);
 
-// Hogar/cavidad donde va el fuego
-const hogar=new T.Mesh(new T.BoxGeometry(2.4,1.4,0.5),mat(0x1a1410,{roughness:.95}));
-hogar.position.set(0,0.7,-0.1);
-chimenea.add(hogar);
+// Hogar/cavidad donde va el fuego (sin fondo negro, para ver mejor las llamas)
+// const hogar=new T.Mesh(new T.BoxGeometry(2.4,1.4,0.5),mat(0x1a1410,{roughness:.95}));
+// hogar.position.set(0,0.7,-0.1);
+// chimenea.add(hogar);
 
 // Troncos de leña en la base (ardiendo)
 const logMat=mat(0x4a2f1a,{roughness:.85});
