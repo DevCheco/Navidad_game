@@ -327,9 +327,10 @@ const repisa=new T.Mesh(new T.BoxGeometry(0.6,0.15,3.2),mat(0x3d2a1f,{roughness:
 repisa.position.set(0.3,1.9,0);
 chimenea.add(repisa);
 
-// SOFÁ frente a la chimenea (interactivo)
+// SOFÁ mirando hacia el TV (interactivo con 3 asientos)
 const sofa=new T.Group();
-sofa.position.set(-10,0,4);
+sofa.position.set(9,0,8); // Frente al TV, centrado en Z
+sofa.rotation.y=Math.PI/2; // Rotado para mirar hacia el este (TV)
 scene.add(sofa);
 
 // Base del sofá
@@ -349,10 +350,15 @@ for(let i=-1;i<=1;i++){
   sofa.add(cojin);
 }
 
-// Marcar sofá como interactivo (sentarse)
+// Marcar sofá como interactivo (sentarse) - 3 asientos
 sofa.userData.kind='seat';
 sofa.userData.label='sofá';
-addFurnitureSolid(-10,4,1.75,0.6,0.75);
+sofa.userData.seatPositions=[
+  {x:9,z:7.4}, // Asiento izquierdo
+  {x:9,z:8},   // Asiento centro
+  {x:9,z:8.6}  // Asiento derecho
+];
+addFurnitureSolid(9,8,1.75,0.6,0.5);
 interactables.push(sofa);
 
 // TELEVISOR en mueble (interactivo) - Cocina contra pared este
@@ -1086,17 +1092,32 @@ function interactuar(){
       // Levantarse
       sentado=false;
       seatObject=null;
-      avatar.userData.sentado=false; // Actualizar estado del avatar
+      avatar.userData.sentado=false;
       msg('Te levantaste');
     }else{
       // Sentarse
       sentado=true;
       seatObject=o;
-      avatar.userData.sentado=true; // Actualizar estado del avatar
-      // Mover jugador a la posición del asiento
-      if(o.userData.seatPos){
-        jugador.x=o.userData.seatPos.x;
-        jugador.z=o.userData.seatPos.z;
+      avatar.userData.sentado=true;
+      
+      // Determinar posición de asiento
+      let seatPos;
+      if(o.userData.seatPositions){
+        // Sofá con múltiples asientos - elegir el más cercano
+        seatPos=o.userData.seatPositions[0]; // Por ahora, siempre el primero
+        for(const pos of o.userData.seatPositions){
+          const dist=Math.hypot(jugador.x-pos.x,jugador.z-pos.z);
+          const currentDist=Math.hypot(jugador.x-seatPos.x,jugador.z-seatPos.z);
+          if(dist<currentDist)seatPos=pos;
+        }
+      }else if(o.userData.seatPos){
+        // Silla individual
+        seatPos=o.userData.seatPos;
+      }
+      
+      if(seatPos){
+        jugador.x=seatPos.x;
+        jugador.z=seatPos.z;
       }
       msg('Te sentaste en '+o.userData.label+' 🪑 (Presiona E para levantarte)');
     }
