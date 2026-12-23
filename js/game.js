@@ -286,47 +286,49 @@ furniture(-2.4,-9,2.5,.75,1,0xe3e5e2);
 // MUEBLES INTERACTIVOS - SALA DE ESTAR
 // ============================================
 
-// CHIMENEA DECORATIVA centrada en la pared sur (sala del árbol)
+// CHIMENEA DECORATIVA empotrada en la pared sur (sala del árbol)
 const chimenea=new T.Group();
-chimenea.position.set(-7,0,11.5); // Pared sur, centrada con el árbol
-chimenea.rotation.y=Math.PI; // Rotada 180°, mirando hacia el norte (hacia la sala)
+chimenea.position.set(-7,0,11.9); // Pared sur, empotrada
 scene.add(chimenea);
 
-// Base de la chimenea
-const chimeneaBase=new T.Mesh(new T.BoxGeometry(0.5,1.2,2.5),mat(0x2a1f1a,{roughness:.8}));
-chimeneaBase.position.set(0.25,0.6,0);
-chimenea.add(chimeneaBase);
+// Fondo de ladrillo de la chimenea (empotrada en la pared)
+const fondoLadrillo=new T.Mesh(new T.BoxGeometry(3,2.5,0.2),mat(0x8b4830,{roughness:.9}));
+fondoLadrillo.position.set(0,1.25,0);
+chimenea.add(fondoLadrillo);
 
-// Marco de la chimenea (ladrillo)
-const marco=mat(0x8b4830,{roughness:.9});
-const marcoIzq=new T.Mesh(new T.BoxGeometry(0.4,1.6,0.3),marco);
-marcoIzq.position.set(0.25,0.8,-1.1);
+// Hogar/cavidad donde va el fuego
+const hogar=new T.Mesh(new T.BoxGeometry(2.4,1.4,0.5),mat(0x1a1410,{roughness:.95}));
+hogar.position.set(0,0.7,-0.1);
+chimenea.add(hogar);
+
+// Marco/moldura izquierda
+const marcoIzq=new T.Mesh(new T.BoxGeometry(0.25,2.5,0.3),mat(0x8b4830,{roughness:.9}));
+marcoIzq.position.set(-1.45,1.25,-0.15);
 chimenea.add(marcoIzq);
-const marcoDer=new T.Mesh(new T.BoxGeometry(0.4,1.6,0.3),marco);
-marcoDer.position.set(0.25,0.8,1.1);
-chimenea.add(marcoDer);
-const marcoSup=new T.Mesh(new T.BoxGeometry(0.4,0.3,2.8),marco);
-marcoSup.position.set(0.25,1.65,0);
-chimenea.add(marcoSup);
 
-// Fuego animado (partículas naranjas)
+// Marco/moldura derecha
+const marcoDer=new T.Mesh(new T.BoxGeometry(0.25,2.5,0.3),mat(0x8b4830,{roughness:.9}));
+marcoDer.position.set(1.45,1.25,-0.15);
+chimenea.add(marcoDer);
+
+// Repisa/manto superior (más ancha y prominente)
+const repisa=new T.Mesh(new T.BoxGeometry(3.5,0.2,0.5),mat(0x3d2a1f,{roughness:.7}));
+repisa.position.set(0,2.5,-0.2);
+chimenea.add(repisa);
+
+// Fuego animado (partículas naranjas) dentro del hogar
 const fireParticles=[];
 for(let i=0;i<15;i++){
   const p=new T.Mesh(
     new T.SphereGeometry(0.08+Math.random()*0.06,8,8),
     new T.MeshBasicMaterial({color:0xff6600,transparent:true,opacity:0.8})
   );
-  p.position.set(0.1,0.3+Math.random()*0.4,Math.random()*1.6-0.8);
+  p.position.set(Math.random()*1.6-0.8,0.3+Math.random()*0.4,-0.1);
   p.userData.fireOffset=Math.random()*Math.PI*2;
   p.userData.fireSpeed=0.5+Math.random()*1;
   chimenea.add(p);
   fireParticles.push(p);
 }
-
-// Repisa superior
-const repisa=new T.Mesh(new T.BoxGeometry(0.6,0.15,3.2),mat(0x3d2a1f,{roughness:.7}));
-repisa.position.set(0.3,1.9,0);
-chimenea.add(repisa);
 
 // SOFÁ mirando hacia el TV (interactivo con 3 asientos)
 const sofa=new T.Group();
