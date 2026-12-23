@@ -281,6 +281,153 @@ furniture(7,3.4,2.4,.8,1.6,0x765d49);
 furniture(-9,-8,4,.55,2.8,0xc0b29d);
 furniture(9,-8,4,.55,2.8,0xc0b29d);
 furniture(-2.4,-9,2.5,.75,1,0xe3e5e2);
+
+// ============================================
+// MUEBLES INTERACTIVOS - SALA DE ESTAR
+// ============================================
+
+// CHIMENEA DECORATIVA en la pared oeste de la sala
+const chimenea=new T.Group();
+chimenea.position.set(-13.5,0,4);
+scene.add(chimenea);
+
+// Base de la chimenea
+const chimeneaBase=new T.Mesh(new T.BoxGeometry(0.5,1.2,2.5),mat(0x2a1f1a,{roughness:.8}));
+chimeneaBase.position.set(0.25,0.6,0);
+chimenea.add(chimeneaBase);
+
+// Marco de la chimenea (ladrillo)
+const marco=mat(0x8b4830,{roughness:.9});
+const marcoIzq=new T.Mesh(new T.BoxGeometry(0.4,1.6,0.3),marco);
+marcoIzq.position.set(0.25,0.8,-1.1);
+chimenea.add(marcoIzq);
+const marcoDer=new T.Mesh(new T.BoxGeometry(0.4,1.6,0.3),marco);
+marcoDer.position.set(0.25,0.8,1.1);
+chimenea.add(marcoDer);
+const marcoSup=new T.Mesh(new T.BoxGeometry(0.4,0.3,2.8),marco);
+marcoSup.position.set(0.25,1.65,0);
+chimenea.add(marcoSup);
+
+// Fuego animado (partículas naranjas)
+const fireParticles=[];
+for(let i=0;i<15;i++){
+  const p=new T.Mesh(
+    new T.SphereGeometry(0.08+Math.random()*0.06,8,8),
+    new T.MeshBasicMaterial({color:0xff6600,transparent:true,opacity:0.8})
+  );
+  p.position.set(0.1,0.3+Math.random()*0.4,Math.random()*1.6-0.8);
+  p.userData.fireOffset=Math.random()*Math.PI*2;
+  p.userData.fireSpeed=0.5+Math.random()*1;
+  chimenea.add(p);
+  fireParticles.push(p);
+}
+
+// Repisa superior
+const repisa=new T.Mesh(new T.BoxGeometry(0.6,0.15,3.2),mat(0x3d2a1f,{roughness:.7}));
+repisa.position.set(0.3,1.9,0);
+chimenea.add(repisa);
+
+// SOFÁ frente a la chimenea (interactivo)
+const sofa=new T.Group();
+sofa.position.set(-10,0,4);
+scene.add(sofa);
+
+// Base del sofá
+const sofaBase=new T.Mesh(new T.BoxGeometry(3.5,0.5,1.2),mat(0x4a3f3a,{roughness:.8}));
+sofaBase.position.set(0,0.25,0);
+sofa.add(sofaBase);
+
+// Respaldo del sofá
+const sofaBack=new T.Mesh(new T.BoxGeometry(3.5,0.8,0.3),mat(0x4a3f3a,{roughness:.8}));
+sofaBack.position.set(0,0.75,-0.45);
+sofa.add(sofaBack);
+
+// Cojines del sofá
+for(let i=-1;i<=1;i++){
+  const cojin=new T.Mesh(new T.BoxGeometry(0.6,0.3,0.6),mat(0xe04444,{roughness:.6}));
+  cojin.position.set(i*1,0.65,0);
+  sofa.add(cojin);
+}
+
+// Marcar sofá como interactivo (sentarse)
+sofa.userData.kind='seat';
+sofa.userData.label='sofá';
+addFurnitureSolid(-10,4,1.75,0.6,0.75);
+interactables.push(sofa);
+
+// TELEVISOR en mueble (interactivo)
+const tvStand=furniture(10.5,2,2.5,0.5,0.8,0x2f2a26);
+const tv=new T.Group();
+tv.position.set(10.5,0.8,2);
+scene.add(tv);
+
+// Pantalla del TV
+const tvScreen=new T.Mesh(
+  new T.BoxGeometry(0.08,1.2,2),
+  new T.MeshBasicMaterial({color:0x0a0a0a})
+);
+tv.add(tvScreen);
+
+// Contenido de TV (apagado por defecto)
+const tvContent=new T.Mesh(
+  new T.PlaneGeometry(1.9,1.1),
+  new T.MeshBasicMaterial({color:0x2a5a8a,visible:false})
+);
+tvContent.position.set(-0.05,0,0);
+tvContent.rotation.y=-Math.PI/2;
+tv.add(tvContent);
+
+tv.userData.kind='tv';
+tv.userData.label='televisor';
+tv.userData.on=false;
+tv.userData.screen=tvContent;
+interactables.push(tv);
+
+// MESA DE COMEDOR con sillas en la cocina
+const mesa=furniture(8,8,2,0.8,1.5,0x5a4a3c);
+mesa.userData.kind='table';
+mesa.userData.label='mesa';
+
+// Sillas alrededor de la mesa (interactivas)
+const chairPositions=[
+  {x:8,z:6.5,rot:0},      // Norte
+  {x:8,z:9.5,rot:Math.PI}, // Sur
+  {x:6.5,z:8,rot:Math.PI/2},  // Oeste
+  {x:9.5,z:8,rot:-Math.PI/2}  // Este
+];
+
+chairPositions.forEach((pos,idx)=>{
+  const silla=new T.Group();
+  silla.position.set(pos.x,0,pos.z);
+  silla.rotation.y=pos.rot;
+  scene.add(silla);
+  
+  // Asiento
+  const seat=new T.Mesh(new T.BoxGeometry(0.5,0.08,0.5),mat(0x5a4a3c,{roughness:.7}));
+  seat.position.y=0.5;
+  silla.add(seat);
+  
+  // Patas
+  for(let px of [-0.2,0.2]){
+    for(let pz of [-0.2,0.2]){
+      const leg=new T.Mesh(new T.BoxGeometry(0.08,0.5,0.08),mat(0x3d2f24,{roughness:.8}));
+      leg.position.set(px,0.25,pz);
+      silla.add(leg);
+    }
+  }
+  
+  // Respaldo
+  const back=new T.Mesh(new T.BoxGeometry(0.5,0.6,0.08),mat(0x5a4a3c,{roughness:.7}));
+  back.position.set(0,0.85,-0.21);
+  silla.add(back);
+  
+  silla.userData.kind='seat';
+  silla.userData.label='silla '+(idx+1);
+  addFurnitureSolid(pos.x,pos.z,0.25,0.25,0.5);
+  interactables.push(silla);
+});
+
+console.log('🪑 Muebles interactivos agregados: sofá, chimenea, TV, mesa con 4 sillas');
 const tub=new T.Mesh(new T.BoxGeometry(3,.62,1.5),mat(0xe6e8e5,{roughness:.35}));tub.position.set(1.9,.31,-9.2);scene.add(tub);addFurnitureSolid(1.9,-9.2,1.5,.75,.62);floorTargets.push(tub);cameraBlockers.push(tub);
 const tubWell=new T.Mesh(new T.BoxGeometry(2.55,.12,1.08),mat(0xb9c9cc,{roughness:.25}));tubWell.position.set(1.9,.63,-9.2);scene.add(tubWell);
 const toilet=new T.Mesh(new T.CylinderGeometry(.24,.3,.42,18),mat(0xf0f0eb,{roughness:.3}));toilet.position.set(-2.2,.21,-7.2);scene.add(toilet);addSolid(-2.2,-7.2,.36,.36);
@@ -910,12 +1057,31 @@ function interactuar(){
   const hit=apunta(interactables,3.4)[0];
   if(!hit){msg('Acércate y apunta a una puerta u objeto.');return;}
   const o=rootInteractivo(hit);
+  
+  // Interacción con puertas
   if(o.userData.kind==='door'){
     o.userData.open=!o.userData.open;
     enviarRed({type:'event',event:{action:'door',label:o.userData.label,open:o.userData.open}});
     msg((o.userData.open?'Abriendo: ':'Cerrando: ')+o.userData.label);
     return;
   }
+  
+  // Interacción con asientos (sofá y sillas)
+  if(o.userData.kind==='seat'){
+    msg('Te sentaste en '+o.userData.label+' 🪑');
+    // TODO: Implementar animación de sentarse
+    return;
+  }
+  
+  // Interacción con TV
+  if(o.userData.kind==='tv'){
+    o.userData.on=!o.userData.on;
+    o.userData.screen.material.visible=o.userData.on;
+    msg(o.userData.on?'Televisor encendido 📺':'Televisor apagado');
+    return;
+  }
+  
+  // Interacciones de encargos existentes
   const id=o.userData.id;
   if(id==='ornaments'&&encargo===0){
     o.visible=false;interactables.splice(interactables.indexOf(o),1);aplicarPasoEncargo(1,true);
@@ -957,7 +1123,15 @@ function actualizarPista(){
   const hit=apunta(interactables,3.4)[0];
   if(!hit){hint.textContent='';hint.style.opacity=0;return;}
   const o=rootInteractivo(hit);
-  hint.textContent=o.userData.kind==='door'?'E · '+(o.userData.open?'Cerrar ':'Abrir ')+o.userData.label:o.userData.prompt;
+  if(o.userData.kind==='door'){
+    hint.textContent='E · '+(o.userData.open?'Cerrar ':'Abrir ')+o.userData.label;
+  }else if(o.userData.kind==='seat'){
+    hint.textContent='E · Sentarse en '+o.userData.label;
+  }else if(o.userData.kind==='tv'){
+    hint.textContent='E · '+(o.userData.on?'Apagar':'Encender')+' '+o.userData.label;
+  }else{
+    hint.textContent=o.userData.prompt;
+  }
   hint.style.opacity=1;
 }
 document.addEventListener('mousedown',e=>{
@@ -1058,6 +1232,13 @@ function loop(){
   }
   items.forEach(o=>{if(o.userData.t==='luz')o.material.opacity=lucesOn?.55+.45*Math.sin(t*3+o.userData.ph):.15;});
   snow.forEach(s=>{s.position.y-=s.userData.v*dt;if(s.position.y<1.3)s.position.y=3.9;});
+  
+  // Animar fuego de chimenea
+  fireParticles.forEach(p=>{
+    p.position.y=0.3+Math.abs(Math.sin(t*p.userData.fireSpeed+p.userData.fireOffset))*0.5;
+    p.material.opacity=0.5+Math.abs(Math.sin(t*p.userData.fireSpeed*2))*0.4;
+  });
+  
   ren.render(scene,cam);requestAnimationFrame(loop);
 }
 
