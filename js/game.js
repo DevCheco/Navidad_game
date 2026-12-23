@@ -1205,6 +1205,33 @@ chairPositions.forEach((pos,idx)=>{
 console.log('🪑 Muebles interactivos agregados: sofá, chimenea, TV, mesa con 4 sillas');
 const tub=new T.Mesh(new T.BoxGeometry(3,.62,1.5),mat(0xe6e8e5,{roughness:.35}));tub.position.set(1.9,.31,-9.2);scene.add(tub);addFurnitureSolid(1.9,-9.2,1.5,.75,.62);floorTargets.push(tub);cameraBlockers.push(tub);
 const tubWell=new T.Mesh(new T.BoxGeometry(2.55,.12,1.08),mat(0xb9c9cc,{roughness:.25}));tubWell.position.set(1.9,.63,-9.2);scene.add(tubWell);
+
+// ESPEJO en la pared del baño (interactivo)
+const espejo=new T.Group();
+espejo.position.set(-2,1.8,-11.85); // Pared norte del baño
+scene.add(espejo);
+
+// Marco del espejo (madera oscura)
+const marcoEspejo=new T.Mesh(
+  new T.BoxGeometry(1.8,2.2,0.08),
+  mat(0x3d2a1f,{roughness:.6})
+);
+espejo.add(marcoEspejo);
+
+// Superficie reflectante del espejo (gris brillante con efecto metalico)
+const superficie=new T.Mesh(
+  new T.BoxGeometry(1.6,2.0,0.02),
+  mat(0xc0d0e0,{metalness:.95,roughness:.05})
+);
+superficie.position.z=0.05;
+espejo.add(superficie);
+
+// Hacer el espejo interactivo
+espejo.userData.kind='mirror';
+espejo.userData.label='espejo';
+interactables.push(espejo);
+
+console.log('🪞 Espejo agregado en el baño - Presiona E para verte');
 const toilet=new T.Mesh(new T.CylinderGeometry(.24,.3,.42,18),mat(0xf0f0eb,{roughness:.3}));toilet.position.set(-2.2,.21,-7.2);scene.add(toilet);addSolid(-2.2,-7.2,.36,.36);
 const toiletTank=new T.Mesh(new T.BoxGeometry(.52,.65,.25),mat(0xf0f0eb,{roughness:.3}));toiletTank.position.set(-2.2,.33,-7.55);scene.add(toiletTank);
 const snow=[];const sg=new T.SphereGeometry(.03,6,6),sm=new T.MeshBasicMaterial({color:0xffffff});
@@ -1254,7 +1281,8 @@ objetoEncargo('ornaments','caja de adornos',-10,.56,-8);
 objetoEncargo('cocoa','chocolate caliente',7,.81,3.4);
 objetoEncargo('delivery','bandeja de la sala',-4.2,.42,7);
 let sel=0,lucesOn=true;
-let viewMode='first';
+let viewMode='first'; // 'first', 'third', 'selfie'
+let selfieTimeout=null; // Timer para volver a vista normal
 const playerOptions={name:'Jugador',gender:'female',hat:'red',shirtColor:0x3a7bd6,shirtStyle:'lisa',pantsColor:0x303b4b,pantsStyle:'largo',shoeColor:0x252321,shoeStyle:'clasico',glasses:'ninguna',scarf:'ninguna'};
 const EMOTES={
   dance:{label:'Bailar',emoji:'💃',key:'G'},
@@ -1538,6 +1566,33 @@ function lanzarEmote(type){
   msg(EMOTES[type].label+' · '+EMOTES[type].emoji,1200);
   enviarRed({type:'event',event:{action:'emote',emote:type}});
 }
+
+// Función para activar vista selfie (mirarse a sí mismo)
+function activarVistaSelfie(){
+  if(selfieTimeout)clearTimeout(selfieTimeout);
+  viewMode='selfie';
+  avatar.visible=true;
+  msg('🪞 Vista Selfie activada (Presiona F para volver a primera persona)',3000);
+  console.log('🪞 Activada vista selfie');
+  
+  // Volver automáticamente a primera persona después de 15 segundos
+  selfieTimeout=setTimeout(()=>{
+    if(viewMode==='selfie'){
+      desactivarVistaSelfie();
+    }
+  },15000);
+}
+
+function desactivarVistaSelfie(){
+  if(selfieTimeout){
+    clearTimeout(selfieTimeout);
+    selfieTimeout=null;
+  }
+  viewMode='first';
+  avatar.visible=false;
+  msg('Vista en primera persona',1500);
+  console.log('👁️ Vuelta a primera persona');
+}
 function crearRemoto(player){
   let other=remotePlayers.get(player.id);
   if(!other){
@@ -1798,7 +1853,13 @@ function actualizarAim(clientX,clientY){
   aim.y=1-((clientY-rect.top)/rect.height)*2;
 }
 document.addEventListener('mousemove',e=>{
-  if(locked){yaw-=e.movementX*.0022;pitch=Math.max(viewMode==='third'?-.5:-1.4,Math.min(viewMode==='third'?.7:1.4,pitch-e.movementY*.0022));return;}
+  if(locked){
+    yaw-=e.movementX*.0022;
+    const maxPitch=viewMode==='selfie'?1.0:(viewMode==='third'?.7:1.4);
+    const minPitch=viewMode==='selfie'?-1.0:(viewMode==='third'?-.5:-1.4);
+    pitch=Math.max(minPitch,Math.min(maxPitch,pitch-e.movementY*.0022));
+    return;
+  }
   if(!playing)return;
   actualizarAim(e.clientX,e.clientY);
   const cross=document.getElementById('cross');cross.style.left=e.clientX+'px';cross.style.top=e.clientY+'px';
@@ -1809,6 +1870,13 @@ document.addEventListener('keydown',e=>{
   keys[e.code]=true;
   if(e.code==='Space'){e.preventDefault();if(playing&&enSuelo){velocidadVertical=6.2;enSuelo=false;}}
   if(e.code==='KeyV'&&!e.repeat){viewMode=viewMode==='first'?'third':'first';avatar.visible=viewMode==='third';msg(viewMode==='third'?'Vista en tercera persona':'Vista en primera persona');}
+  if(e.code==='KeyF'&&!e.repeat){
+    if(viewMode==='selfie'){
+      desactivarVistaSelfie();
+    }else{
+      activarVistaSelfie();
+    }
+  }
   if(!e.repeat&&EMOTE_KEYS[e.code])lanzarEmote(EMOTE_KEYS[e.code]);
   const n=parseInt(e.key);if(n>=1&&n<=TOOLS.length){sel=n-1;marcar();}
   if(e.code==='KeyE'&&!e.repeat)interactuar();
@@ -1925,6 +1993,16 @@ function interactuar(){
     return;
   }
   
+  // Interacción con ESPEJO (vista selfie)
+  if(o.userData.kind==='mirror'){
+    activarVistaSelfie();
+    msg('🪞 Mirándote en el espejo (Presiona F para salir de la vista)');
+    return;
+  }
+    }
+    return;
+  }
+  
   // Interacciones de encargos existentes
   const id=o.userData.id;
   if(id==='ornaments'&&encargo===0){
@@ -1979,6 +2057,8 @@ function actualizarPista(){
     }
   }else if(o.userData.kind==='tv'){
     hint.textContent='E · '+(o.userData.on?'Apagar':'Encender')+' '+o.userData.label;
+  }else if(o.userData.kind==='mirror'){
+    hint.textContent='E · Mirarte en el '+o.userData.label+' 🪞';
   }else{
     hint.textContent=o.userData.prompt;
   }
@@ -2081,7 +2161,22 @@ function loop(){
   avatar.position.copy(jugador);
   avatar.rotation.y=yaw;
   animarAvatar(avatar,t,playing&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight));
-  if(viewMode==='third'){
+  
+  // Sistema de cámara con 3 modos: primera persona, tercera persona, y selfie
+  if(viewMode==='selfie'){
+    // Vista SELFIE - Cámara frontal mirando al jugador (como un espejo o foto selfie)
+    const distance=2.5; // Distancia de la cámara
+    const target=new T.Vector3(jugador.x,jugador.y+1.3,jugador.z); // Mirar a la cara
+    
+    // Posicionar cámara FRENTE al jugador (opuesto a donde mira)
+    const camX=jugador.x-Math.sin(yaw)*distance;
+    const camY=jugador.y+1.6; // A la altura de los ojos
+    const camZ=jugador.z-Math.cos(yaw)*distance;
+    
+    cam.position.set(camX,camY,camZ);
+    cam.lookAt(target);
+    cam.updateMatrixWorld(true);
+  }else if(viewMode==='third'){
     const distance=4,orbitOffsets=[0,.45,-.45,.85,-.85,1.25,-1.25];
     const target=new T.Vector3(jugador.x,jugador.y+1.1,jugador.z);
     scene.updateMatrixWorld(true);
@@ -2101,6 +2196,7 @@ function loop(){
     cam.position.copy(bestPosition);
     cam.lookAt(target);cam.updateMatrixWorld(true);
   }else{
+    // Vista primera persona
     cam.position.set(jugador.x,jugador.y+alturaJugador,jugador.z);
     cam.rotation.set(pitch,yaw,0);
   }
