@@ -276,7 +276,7 @@ function furniture(x,z,w,h,d,color){
 }
 furniture(-11,3.5,4,.9,1.2,0x46525b);
 furniture(-4.2,7,2,.42,1.1,0x765d49);
-furniture(10.5,7,4,1,1.2,0x50565c);
+// furniture(10.5,7,4,1,1.2,0x50565c); // ELIMINADO - estorbaba frente al sofá/TV
 furniture(7,3.4,2.4,.8,1.6,0x765d49);
 furniture(-9,-8,4,.55,2.8,0xc0b29d);
 furniture(9,-8,4,.55,2.8,0xc0b29d);
@@ -329,7 +329,7 @@ chimenea.add(repisa);
 
 // SOFÁ mirando hacia el TV (interactivo con 3 asientos)
 const sofa=new T.Group();
-sofa.position.set(9,0,8); // Frente al TV, centrado en Z
+sofa.position.set(11,0,8); // Más cerca del TV
 sofa.rotation.y=Math.PI/2; // Rotado para mirar hacia el este (TV)
 scene.add(sofa);
 
@@ -354,11 +354,11 @@ for(let i=-1;i<=1;i++){
 sofa.userData.kind='seat';
 sofa.userData.label='sofá';
 sofa.userData.seatPositions=[
-  {x:9,z:7.4}, // Asiento izquierdo
-  {x:9,z:8},   // Asiento centro
-  {x:9,z:8.6}  // Asiento derecho
+  {x:11,z:7.4}, // Asiento izquierdo
+  {x:11,z:8},   // Asiento centro
+  {x:11,z:8.6}  // Asiento derecho
 ];
-addFurnitureSolid(9,8,1.75,0.6,0.5);
+addFurnitureSolid(11,8,1.75,0.6,0.5);
 interactables.push(sofa);
 
 // TELEVISOR en mueble (interactivo) - Cocina contra pared este
