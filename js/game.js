@@ -162,8 +162,8 @@ const patio=new T.Mesh(new T.PlaneGeometry(14,9),new T.MeshStandardMaterial({map
 function parcheSuelo(w,d,x,z,color){
   const m=new T.Mesh(new T.PlaneGeometry(w,d),mat(color,{roughness:.8}));m.rotation.x=-Math.PI/2;m.position.set(x,.008,z);scene.add(m);floorTargets.push(m);
 }
-parcheSuelo(14,12,7,6,0x777d7e);
-parcheSuelo(8,7,0,-8.5,0xb8b8b2);
+// parcheSuelo(14,12,7,6,0x777d7e); // ELIMINADO - tapaba la textura de madera en cocina/comedor
+parcheSuelo(8,7,0,-8.5,0xb8b8b2); // Baño mantiene su color
 const rug=new T.Mesh(new T.CircleGeometry(3.2,48),mat(0x505862,{roughness:.9}));rug.rotation.x=-Math.PI/2;rug.position.set(-7,.015,6);scene.add(rug);floorTargets.push(rug);
 const rugEdge=new T.Mesh(new T.RingGeometry(3.06,3.12,64),mat(0x92979a,{roughness:.8}));rugEdge.rotation.x=-Math.PI/2;rugEdge.position.set(-7,.02,6);scene.add(rugEdge);
 const ceil=new T.Mesh(new T.PlaneGeometry(28,24),mat(0xd0d5d9,{roughness:.85}));ceil.rotation.x=Math.PI/2;ceil.position.y=5.2;scene.add(ceil);
