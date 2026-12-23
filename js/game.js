@@ -1247,9 +1247,13 @@ function loop(){
   }
   doors.forEach(d=>{const target=d.userData.open?d.userData.angle:0;d.rotation.y+=(target-d.rotation.y)*Math.min(1,dt*7);});
   document.getElementById('room').textContent=nombreHabitacion(jugador.x,jugador.z)+(currentRoom?' · Sala '+currentRoom:'');
-  // Ajustar posición del avatar (más alto cuando está sentado para que coincida con el asiento)
+  // Ajustar posición del avatar cuando está sentado
   if(sentado){
-    avatar.position.set(jugador.x,jugador.y+0.7,jugador.z); // Elevar el avatar para compensar piernas dobladas
+    // Mover el avatar hacia atrás para que el trasero quede en el asiento
+    const offsetBack = 0.3; // Desplazar 30cm hacia atrás (hacia el respaldo)
+    const backX = jugador.x - Math.sin(yaw) * offsetBack;
+    const backZ = jugador.z - Math.cos(yaw) * offsetBack;
+    avatar.position.set(backX, jugador.y+0.7, backZ);
   }else{
     avatar.position.copy(jugador);
   }
@@ -1280,9 +1284,16 @@ function loop(){
   }
   for(const other of remotePlayers.values()){
     const state=other.state,dx=state.x-other.avatar.position.x,dz=state.z-other.avatar.position.z;
-    // Ajustar posición Y si está sentado
-    const targetY = state.sentado ? state.y + 0.7 : state.y;
-    other.avatar.position.lerp(new T.Vector3(state.x,targetY,state.z),Math.min(1,dt*10));other.avatar.rotation.y=state.yaw||0;
+    // Ajustar posición si está sentado
+    if(state.sentado){
+      const offsetBack = 0.3;
+      const backX = state.x - Math.sin(state.yaw||0) * offsetBack;
+      const backZ = state.z - Math.cos(state.yaw||0) * offsetBack;
+      other.avatar.position.lerp(new T.Vector3(backX, state.y + 0.7, backZ), Math.min(1,dt*10));
+    }else{
+      other.avatar.position.lerp(new T.Vector3(state.x,state.y,state.z),Math.min(1,dt*10));
+    }
+    other.avatar.rotation.y=state.yaw||0;
     other.avatar.userData.sentado=state.sentado||false; // Sincronizar estado de sentado
     animarAvatar(other.avatar,t,Math.hypot(dx,dz)>.04);
   }
