@@ -1091,17 +1091,30 @@ const tv=new T.Group();
 tv.position.set(13.4,1,8);
 scene.add(tv);
 
-// Pantalla del TV
+// Pantalla del TV (marco negro)
 const tvScreen=new T.Mesh(
   new T.BoxGeometry(0.08,0.8,1.2),
   new T.MeshBasicMaterial({color:0x0a0a0a})
 );
 tv.add(tvScreen);
 
-// Contenido de TV (apagado por defecto)
+// Crear elemento de video para el TV
+const tvVideo=document.createElement('video');
+tvVideo.src='/canciones/navidad_sin_ti.mp4'; // Video de muestra
+tvVideo.crossOrigin='anonymous';
+tvVideo.loop=true;
+tvVideo.muted=true; // Silenciado para que autoplay funcione
+tvVideo.playsInline=true;
+
+// Crear textura de video
+const tvVideoTexture=new T.VideoTexture(tvVideo);
+tvVideoTexture.minFilter=T.LinearFilter;
+tvVideoTexture.magFilter=T.LinearFilter;
+
+// Contenido de TV con video
 const tvContent=new T.Mesh(
   new T.PlaneGeometry(1.1,0.7),
-  new T.MeshBasicMaterial({color:0x2a5a8a,visible:false})
+  new T.MeshBasicMaterial({map:tvVideoTexture,visible:false})
 );
 tvContent.position.set(-0.05,0,0);
 tvContent.rotation.y=-Math.PI/2;
@@ -1111,6 +1124,7 @@ tv.userData.kind='tv';
 tv.userData.label='televisor';
 tv.userData.on=false;
 tv.userData.screen=tvContent;
+tv.userData.video=tvVideo;
 interactables.push(tv);
 
 // MESA DE COMEDOR con sillas en la cocina
@@ -1848,11 +1862,19 @@ function interactuar(){
     return;
   }
   
-  // Interacción con TV
+  // Interacción con TV (con video real)
   if(o.userData.kind==='tv'){
     o.userData.on=!o.userData.on;
     o.userData.screen.material.visible=o.userData.on;
-    msg(o.userData.on?'Televisor encendido 📺':'Televisor apagado');
+    
+    // Reproducir o pausar el video
+    if(o.userData.on){
+      o.userData.video.play().catch(err=>console.log('Video autoplay bloqueado:',err));
+      msg('Televisor encendido 📺 (Reproduciendo video)');
+    }else{
+      o.userData.video.pause();
+      msg('Televisor apagado');
+    }
     return;
   }
   
