@@ -1100,19 +1100,149 @@ tv.add(tvScreen);
 
 // Crear elemento de video para el TV
 const tvVideo=document.createElement('video');
-// Usar video local del servidor
-tvVideo.src='/videos/navidad_sin_ti.mp4'; // Tu video local
-tvVideo.loop=true;
+
+// BIBLIOTECA DE PELÍCULAS GRATUITAS (Blender Open Movies + Dominio Público)
+const peliculasDisponibles=[
+  {
+    id:'local',
+    titulo:'Video Local (Navidad sin Ti)',
+    url:'/videos/navidad_sin_ti.mp4',
+    duracion:'Local',
+    descripcion:'Tu video personal navideño'
+  },
+  {
+    id:'bigbuck',
+    titulo:'Big Buck Bunny',
+    url:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+    duracion:'9:56',
+    descripcion:'Comedia animada - Blender Foundation'
+  },
+  {
+    id:'sintel',
+    titulo:'Sintel',
+    url:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
+    duracion:'14:48',
+    descripcion:'Fantasía épica - Blender Foundation'
+  },
+  {
+    id:'elephant',
+    titulo:'Elephant\'s Dream',
+    url:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+    duracion:'10:53',
+    descripcion:'Ciencia ficción surreal - Blender Foundation'
+  },
+  {
+    id:'tears',
+    titulo:'Tears of Steel',
+    url:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
+    duracion:'12:14',
+    descripcion:'Sci-fi con actores reales - Blender Foundation'
+  }
+];
+
+let peliculaActualIndex=0; // Índice de la película actual
+
+// Configurar video inicial
+tvVideo.src=peliculasDisponibles[peliculaActualIndex].url;
+tvVideo.loop=false; // No loop para películas completas
 tvVideo.muted=false; // Con sonido
 tvVideo.playsInline=true;
-tvVideo.preload='auto';
+tvVideo.preload='metadata';
 
 // Agregar video al DOM (oculto)
 tvVideo.style.display='none';
 tvVideo.id='tvVideoElement';
 document.body.appendChild(tvVideo);
 
-console.log('📺 Video del TV configurado:', tvVideo.src);
+console.log('📺 Sistema de películas configurado:', peliculasDisponibles.length, 'disponibles');
+
+// Funciones para controlar las películas
+function cambiarPelicula(direccion){
+  const estabaReproduciendo=!tvVideo.paused;
+  
+  // Cambiar índice
+  peliculaActualIndex+=direccion;
+  if(peliculaActualIndex<0)peliculaActualIndex=peliculasDisponibles.length-1;
+  if(peliculaActualIndex>=peliculasDisponibles.length)peliculaActualIndex=0;
+  
+  const pelicula=peliculasDisponibles[peliculaActualIndex];
+  
+  // Cambiar video
+  tvVideo.src=pelicula.url;
+  tvVideo.load();
+  
+  console.log('🎬 Película cambiada:', pelicula.titulo);
+  msg('📺 '+pelicula.titulo+' ('+pelicula.duracion+')',3000);
+  
+  // Si estaba reproduciendo, reproducir la nueva
+  if(estabaReproduciendo){
+    tvVideo.play().catch(err=>console.error('Error al reproducir:',err));
+  }
+  
+  return pelicula;
+}
+
+function obtenerPeliculaActual(){
+  return peliculasDisponibles[peliculaActualIndex];
+}
+
+function mostrarMenuPeliculas(){
+  const menu=document.getElementById('tvMenu');
+  const movieList=document.getElementById('tvMovieList');
+  
+  // Limpiar lista
+  movieList.innerHTML='';
+  
+  // Crear items de películas
+  peliculasDisponibles.forEach((pelicula,index)=>{
+    const item=document.createElement('div');
+    item.className='tv-movie-item';
+    if(index===peliculaActualIndex)item.classList.add('active');
+    
+    item.innerHTML=`
+      <div class="tv-movie-title">
+        ${pelicula.titulo}
+        <span class="tv-movie-duration">${pelicula.duracion}</span>
+      </div>
+      <div class="tv-movie-description">${pelicula.descripcion}</div>
+    `;
+    
+    item.addEventListener('click',()=>{
+      const estabaReproduciendo=!tvVideo.paused;
+      peliculaActualIndex=index;
+      const p=peliculasDisponibles[index];
+      tvVideo.src=p.url;
+      tvVideo.load();
+      console.log('🎬 Película seleccionada:',p.titulo);
+      
+      if(estabaReproduciendo){
+        tvVideo.play().catch(err=>console.error('Error:',err));
+      }
+      
+      // Actualizar UI
+      document.querySelectorAll('.tv-movie-item').forEach(i=>i.classList.remove('active'));
+      item.classList.add('active');
+      
+      msg(`📺 ${p.titulo} seleccionada`,2000);
+    });
+    
+    movieList.appendChild(item);
+  });
+  
+  // Mostrar menú
+  menu.style.display='block';
+  console.log('📺 Menú de películas mostrado');
+}
+
+// Cerrar menú
+document.addEventListener('DOMContentLoaded',()=>{
+  const closeBtn=document.getElementById('closeTvMenu');
+  if(closeBtn){
+    closeBtn.addEventListener('click',()=>{
+      document.getElementById('tvMenu').style.display='none';
+    });
+  }
+});
 
 // Eventos de debugging para el video
 tvVideo.addEventListener('loadedmetadata', () => {
@@ -1893,6 +2023,29 @@ document.addEventListener('keydown',e=>{
   if(e.code==='KeyM'&&!e.repeat){
     toggleMusic();
   }
+  // Controles de TV: flechas izquierda/derecha para cambiar película
+  if((e.code==='ArrowLeft'||e.code==='ArrowRight')&&!e.repeat){
+    const hit=apunta(interactables,3.4)[0];
+    if(hit){
+      const o=rootInteractivo(hit);
+      if(o.userData.kind==='tv'){
+        const direccion=e.code==='ArrowLeft'?-1:1;
+        cambiarPelicula(direccion);
+        return;
+      }
+    }
+  }
+  // Tecla C: Abrir catálogo de películas cerca del TV
+  if(e.code==='KeyC'&&!e.repeat){
+    const hit=apunta(interactables,3.4)[0];
+    if(hit){
+      const o=rootInteractivo(hit);
+      if(o.userData.kind==='tv'){
+        mostrarMenuPeliculas();
+        return;
+      }
+    }
+  }
   if((e.code==='ShiftLeft'||e.code==='ShiftRight')&&!e.repeat){
     corriendo=!corriendo;
     msg(corriendo?'Modo correr activado 🏃':'Modo caminar activado 🚶',1500);
@@ -1964,34 +2117,28 @@ function interactuar(){
     return;
   }
   
-  // Interacción con TV (con video real)
+  // Interacción con TV (con sistema de películas)
   if(o.userData.kind==='tv'){
     o.userData.on=!o.userData.on;
     o.userData.screen.material.visible=o.userData.on;
     
+    const pelicula=obtenerPeliculaActual();
+    
     // Reproducir o pausar el video
     if(o.userData.on){
-      console.log('📺 Intentando reproducir video...');
-      console.log('📺 Estado del video:', {
-        readyState: o.userData.video.readyState,
-        paused: o.userData.video.paused,
-        currentTime: o.userData.video.currentTime,
-        duration: o.userData.video.duration,
-        videoWidth: o.userData.video.videoWidth,
-        videoHeight: o.userData.video.videoHeight
-      });
+      console.log('📺 Intentando reproducir:', pelicula.titulo);
       o.userData.video.play()
         .then(()=>{
-          console.log('✅ Video reproduciéndose');
-          msg('Televisor encendido 📺 (Reproduciendo video)');
+          console.log('✅ Reproduciendo:', pelicula.titulo);
+          msg(`📺 ${pelicula.titulo}\\n${pelicula.descripcion}\\nUsa ← → para cambiar película`,4000);
         })
         .catch(err=>{
-          console.error('❌ Error al reproducir video:', err);
-          msg('Televisor encendido 📺 (Video cargando...)');
+          console.error('❌ Error al reproducir:', err);
+          msg('📺 Cargando película...',2000);
         });
     }else{
       o.userData.video.pause();
-      console.log('⏸️ Video pausado');
+      console.log('⏸️ TV apagado');
       msg('Televisor apagado');
     }
     return;
@@ -2057,7 +2204,9 @@ function actualizarPista(){
       hint.textContent=''; // Ya estás sentado en otro lugar
     }
   }else if(o.userData.kind==='tv'){
-    hint.textContent='E · '+(o.userData.on?'Apagar':'Encender')+' '+o.userData.label;
+    const pelicula=obtenerPeliculaActual();
+    const estado=o.userData.on?'Apagar':'Encender';
+    hint.textContent=`E · ${estado} TV | ← → Cambiar | C · Catálogo (${pelicula.titulo})`;
   }else if(o.userData.kind==='mirror'){
     hint.textContent='E · Mirarte en el '+o.userData.label+' 🪞';
   }else{

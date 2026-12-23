@@ -509,3 +509,154 @@ canvas {
     transform: scale(1.2);
   }
 }
+
+
+/* --- Menú de Películas del TV --- */
+#tvMenu {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(15, 25, 40, 0.95);
+  border: 3px solid #d4a042;
+  border-radius: 20px;
+  padding: 0;
+  min-width: 500px;
+  max-width: 600px;
+  max-height: 70vh;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+  z-index: 1000;
+  animation: fadeInScale 0.3s ease-out;
+}
+
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.tv-menu-header {
+  background: linear-gradient(135deg, #2c3e50 0%, #1a252f 100%);
+  padding: 15px 20px;
+  border-bottom: 2px solid #d4a042;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tv-menu-header h3 {
+  margin: 0;
+  font-size: 24px;
+  color: #ffd700;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+
+.tv-close {
+  background: rgba(255, 68, 68, 0.2);
+  border: 2px solid #ff4444;
+  color: #ff4444;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  font-size: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tv-close:hover {
+  background: rgba(255, 68, 68, 0.4);
+  transform: scale(1.1);
+}
+
+.tv-movie-list {
+  padding: 20px;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.tv-movie-item {
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(212, 160, 66, 0.3);
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+}
+
+.tv-movie-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: #d4a042;
+  transform: translateX(5px);
+}
+
+.tv-movie-item.active {
+  background: rgba(212, 160, 66, 0.2);
+  border-color: #ffd700;
+  border-width: 3px;
+}
+
+.tv-movie-item.active::before {
+  content: '▶';
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 24px;
+  color: #ffd700;
+}
+
+.tv-movie-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: #ffd700;
+  margin-bottom: 5px;
+}
+
+.tv-movie-duration {
+  font-size: 14px;
+  color: #aaa;
+  margin-left: 10px;
+}
+
+.tv-movie-description {
+  font-size: 14px;
+  color: #ccc;
+  margin-top: 5px;
+  line-height: 1.4;
+}
+
+.tv-menu-footer {
+  background: rgba(0, 0, 0, 0.3);
+  padding: 12px 20px;
+  border-top: 2px solid rgba(212, 160, 66, 0.3);
+  text-align: center;
+  font-size: 14px;
+  color: #aaa;
+}
+
+/* Scrollbar personalizada para el menú */
+.tv-movie-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.tv-movie-list::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+}
+
+.tv-movie-list::-webkit-scrollbar-thumb {
+  background: rgba(212, 160, 66, 0.5);
+  border-radius: 4px;
+}
+
+.tv-movie-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 160, 66, 0.8);
+}
