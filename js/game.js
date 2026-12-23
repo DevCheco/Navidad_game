@@ -34,8 +34,8 @@ function addFurnitureSolid(x,z,halfX,halfZ,top){furnitureSolids.push({minX:x-hal
 // Sistema mejorado de construcción de paredes sin juntas visibles
 const WALL_THICKNESS=0.18;
 const WALL_HEIGHT=5.2;
-const DOOR_HEIGHT=2.4;
-const DOOR_FRAME_HEIGHT=2.55;
+const DOOR_HEIGHT=5.2; // Puertas llegan hasta el techo
+const DOOR_FRAME_HEIGHT=5.2;
 
 function createWall(x1,z1,x2,z2,openings=[]){
   const isHorizontal=Math.abs(z2-z1)<0.01;
@@ -114,16 +114,6 @@ function makeDoor(id,label,x,z,axis,width=1.8){
     knob.position.set(doorWidth-0.15,1.05,0.1);
     pivot.add(knob);
     
-    // Panel superior hasta el techo (cierra completamente el espacio)
-    const upperH=WALL_HEIGHT-DOOR_FRAME_HEIGHT;
-    const upperPanel=new T.Mesh(
-      new T.BoxGeometry(doorWidth,upperH,WALL_THICKNESS),
-      wallM
-    );
-    upperPanel.position.set(x,DOOR_FRAME_HEIGHT+upperH/2,z);
-    scene.add(upperPanel);
-    cameraBlockers.push(upperPanel);
-    
     pivot.userData.solid={
       minX:x-doorWidth/2,
       maxX:x+doorWidth/2,
@@ -146,16 +136,6 @@ function makeDoor(id,label,x,z,axis,width=1.8){
     );
     knob.position.set(0.1,1.05,doorWidth-0.15);
     pivot.add(knob);
-    
-    // Panel superior hasta el techo (cierra completamente el espacio)
-    const upperH=WALL_HEIGHT-DOOR_FRAME_HEIGHT;
-    const upperPanel=new T.Mesh(
-      new T.BoxGeometry(WALL_THICKNESS,upperH,doorWidth),
-      wallM
-    );
-    upperPanel.position.set(x,DOOR_FRAME_HEIGHT+upperH/2,z);
-    scene.add(upperPanel);
-    cameraBlockers.push(upperPanel);
     
     pivot.userData.solid={
       minX:x-doorThick/2,
