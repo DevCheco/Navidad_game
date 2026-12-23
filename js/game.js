@@ -1105,20 +1105,47 @@ const tvVideo=document.createElement('video');
 // NOTA: Para agregar videos en streaming, necesitas URLs HTTPS compatibles
 const peliculasDisponibles=[
   {
-    id:'local',
-    titulo:'Video Local (Navidad sin Ti)',
+    id:'navidad',
+    titulo:'Navidad Sin Ti',
     url:'/videos/navidad_sin_ti.mp4',
     duracion:'4:03',
-    descripcion:'Tu video personal navideño'
+    descripcion:'Video musical navideño'
+  },
+  {
+    id:'corto1',
+    titulo:'Cortometraje 1',
+    url:'/videos/cortometraje_1.mp4',
+    duracion:'~10:00',
+    descripcion:'Cortometraje - 33.84 MB'
+  },
+  {
+    id:'corto2',
+    titulo:'Cortometraje 2',
+    url:'/videos/cortometraje_2.mp4',
+    duracion:'~6:00',
+    descripcion:'Cortometraje - 20.71 MB'
+  },
+  {
+    id:'corto3',
+    titulo:'Cortometraje 3',
+    url:'/videos/cortometraje_3.mp4',
+    duracion:'~2:30',
+    descripcion:'Cortometraje - 7.17 MB'
+  },
+  {
+    id:'corto4',
+    titulo:'Cortometraje 4',
+    url:'/videos/cortometraje_4.mp4',
+    duracion:'~5:00',
+    descripcion:'Cortometraje - 16.17 MB'
+  },
+  {
+    id:'corto5',
+    titulo:'Cortometraje 5',
+    url:'/videos/cortometraje_5.mp4',
+    duracion:'~15:00',
+    descripcion:'Cortometraje - 48.21 MB'
   }
-  // Puedes agregar más videos locales aquí:
-  // {
-  //   id:'local2',
-  //   titulo:'Otro Video Local',
-  //   url:'/videos/otro_video.mp4',
-  //   duracion:'5:00',
-  //   descripcion:'Descripción del video'
-  // }
 ];
 
 let peliculaActualIndex=0; // Índice de la película actual
