@@ -12,7 +12,7 @@ const l3=new T.PointLight(0xc8d7ff,.8,16);l3.position.set(0,3.2,-7);scene.add(l3
 
 const mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o||{}));
 const wallSolids=[],furnitureSolids=[],floorTargets=[],cameraBlockers=[],doors=[],interactables=[];
-const wallM=mat(0xe0e4e6,{roughness:.9}),trim=mat(0x343b43,{metalness:.45,roughness:.45}),doorM=mat(0x806044,{roughness:.65});
+const wallM=mat(0xa0522d,{roughness:.95}),trim=mat(0x343b43,{metalness:.45,roughness:.45}),doorM=mat(0x806044,{roughness:.65}); // Paredes de ladrillo rojo
 const floor=new T.Mesh(new T.PlaneGeometry(28,24),mat(0x9b958b,{roughness:.72}));floor.rotation.x=-Math.PI/2;scene.add(floor);floorTargets.push(floor);
 const patio=new T.Mesh(new T.PlaneGeometry(14,9),mat(0x69716e,{roughness:.9}));patio.rotation.x=-Math.PI/2;patio.position.set(6,.005,16.5);scene.add(patio);floorTargets.push(patio);
 function parcheSuelo(w,d,x,z,color){
