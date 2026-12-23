@@ -115,9 +115,9 @@ function makeDoor(id,label,x,z,axis,width=1.8){
     pivot.add(knob);
     
     // Marco horizontal superior (dintel decorativo) - gris oscuro
-    const frameH=0.15; // Altura del marco
+    const frameH=0.2; // Altura del marco (más grueso para evitar pixelado)
     const doorFrame=new T.Mesh(
-      new T.BoxGeometry(doorWidth+0.1,frameH,WALL_THICKNESS),
+      new T.BoxGeometry(doorWidth+0.2,frameH,WALL_THICKNESS+0.02),
       trim  // Material gris oscuro decorativo
     );
     doorFrame.position.set(x,DOOR_HEIGHT+frameH/2,z);
@@ -157,9 +157,9 @@ function makeDoor(id,label,x,z,axis,width=1.8){
     pivot.add(knob);
     
     // Marco horizontal superior (dintel decorativo) - gris oscuro
-    const frameH=0.15; // Altura del marco
+    const frameH=0.2; // Altura del marco (más grueso para evitar pixelado)
     const doorFrame=new T.Mesh(
-      new T.BoxGeometry(WALL_THICKNESS,frameH,doorWidth+0.1),
+      new T.BoxGeometry(WALL_THICKNESS+0.02,frameH,doorWidth+0.2),
       trim  // Material gris oscuro decorativo
     );
     doorFrame.position.set(x,DOOR_HEIGHT+frameH/2,z);
