@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Video Local</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        video {
+            width: 100%;
+            max-width: 640px;
+            border: 2px solid #4CAF50;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .info {
+            background: #2a2a2a;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        .success { color: #4CAF50; }
+        .error { color: #f44336; }
+        .warning { color: #ff9800; }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎬 Test de Video Local</h1>
+    
+    <div class="info">
+        <h2>Video: navidad_sin_ti.mp4</h2>
+        <p>Este test verifica si tu navegador puede cargar y reproducir el video correctamente.</p>
+    </div>
+
+    <video id="testVideo" controls>
+        <source src="/videos/navidad_sin_ti.mp4" type="video/mp4">
+        Tu navegador no soporta el elemento video.
+    </video>
+
+    <div>
+        <button onclick="playVideo()">▶️ Reproducir</button>
+        <button onclick="pauseVideo()">⏸️ Pausar</button>
+        <button onclick="showInfo()">ℹ️ Info del Video</button>
+    </div>
+
+    <div id="videoInfo" class="info" style="display:none;">
+        <h3>Información del Video:</h3>
+        <ul id="infoList"></ul>
+    </div>
+
+    <div id="console" class="info">
+        <h3>Console Log:</h3>
+        <div id="log"></div>
+    </div>
+
+    <script>
+        const video = document.getElementById('testVideo');
+        const logDiv = document.getElementById('log');
+
+        function log(message, type = 'info') {
+            const time = new Date().toLocaleTimeString();
+            const className = type === 'error' ? 'error' : type === 'success' ? 'success' : type === 'warning' ? 'warning' : '';
+            logDiv.innerHTML += `<div class="${className}">[${time}] ${message}</div>`;
+            console.log(message);
+        }
+
+        // Event listeners
+        video.addEventListener('loadstart', () => {
+            log('⏳ Iniciando carga del video...', 'info');
+        });
+
+        video.addEventListener('loadedmetadata', () => {
+            log(`✅ Metadata cargada - Duración: ${video.duration.toFixed(2)}s, Resolución: ${video.videoWidth}x${video.videoHeight}`, 'success');
+        });
+
+        video.addEventListener('canplay', () => {
+            log('✅ Video listo para reproducir', 'success');
+        });
+
+        video.addEventListener('canplaythrough', () => {
+            log('✅ Video puede reproducirse completamente sin buffering', 'success');
+        });
+
+        video.addEventListener('play', () => {
+            log('▶️ Video reproduciéndose', 'success');
+        });
+
+        video.addEventListener('pause', () => {
+            log('⏸️ Video pausado', 'info');
+        });
+
+        video.addEventListener('error', (e) => {
+            log(`❌ Error al cargar video: ${video.error ? video.error.message : 'unknown'}`, 'error');
+            log(`Error code: ${video.error ? video.error.code : 'unknown'}`, 'error');
+        });
+
+        video.addEventListener('stalled', () => {
+            log('⚠️ Descarga de video detenida', 'warning');
+        });
+
+        video.addEventListener('waiting', () => {
+            log('⏳ Esperando datos del video...', 'warning');
+        });
+
+        function playVideo() {
+            video.play()
+                .then(() => log('✅ play() exitoso', 'success'))
+                .catch(err => log(`❌ Error en play(): ${err.message}`, 'error'));
+        }
+
+        function pauseVideo() {
+            video.pause();
+        }
+
+        function showInfo() {
+            const infoDiv = document.getElementById('videoInfo');
+            const infoList = document.getElementById('infoList');
+            
+            infoDiv.style.display = 'block';
+            infoList.innerHTML = `
+                <li><strong>URL:</strong> ${video.src}</li>
+                <li><strong>Duración:</strong> ${video.duration.toFixed(2)} segundos</li>
+                <li><strong>Resolución:</strong> ${video.videoWidth}x${video.videoHeight}</li>
+                <li><strong>ReadyState:</strong> ${video.readyState} (${getReadyStateName(video.readyState)})</li>
+                <li><strong>NetworkState:</strong> ${video.networkState} (${getNetworkStateName(video.networkState)})</li>
+                <li><strong>Paused:</strong> ${video.paused}</li>
+                <li><strong>Ended:</strong> ${video.ended}</li>
+                <li><strong>CurrentTime:</strong> ${video.currentTime.toFixed(2)}s</li>
+                <li><strong>Muted:</strong> ${video.muted}</li>
+                <li><strong>Volume:</strong> ${video.volume}</li>
+            `;
+        }
+
+        function getReadyStateName(state) {
+            const states = {
+                0: 'HAVE_NOTHING',
+                1: 'HAVE_METADATA',
+                2: 'HAVE_CURRENT_DATA',
+                3: 'HAVE_FUTURE_DATA',
+                4: 'HAVE_ENOUGH_DATA'
+            };
+            return states[state] || 'Unknown';
+        }
+
+        function getNetworkStateName(state) {
+            const states = {
+                0: 'NETWORK_EMPTY',
+                1: 'NETWORK_IDLE',
+                2: 'NETWORK_LOADING',
+                3: 'NETWORK_NO_SOURCE'
+            };
+            return states[state] || 'Unknown';
+        }
+
+        log('🎬 Test de video iniciado', 'info');
+    </script>
+</body>
+</html>

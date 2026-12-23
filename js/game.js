@@ -1134,12 +1134,17 @@ tvVideo.addEventListener('loadstart', () => {
 const tvVideoTexture=new T.VideoTexture(tvVideo);
 tvVideoTexture.minFilter=T.LinearFilter;
 tvVideoTexture.magFilter=T.LinearFilter;
-tvVideoTexture.format=T.RGBFormat;
+tvVideoTexture.format=T.RGBAFormat; // Cambiado a RGBA para mejor compatibilidad
 
 // Contenido de TV con video
 const tvContent=new T.Mesh(
   new T.PlaneGeometry(1.1,0.7),
-  new T.MeshBasicMaterial({map:tvVideoTexture,visible:false})
+  new T.MeshBasicMaterial({
+    map:tvVideoTexture,
+    visible:false,
+    side:T.DoubleSide, // Visible desde ambos lados
+    transparent:false
+  })
 );
 tvContent.position.set(-0.05,0,0);
 tvContent.rotation.y=-Math.PI/2;
@@ -1895,6 +1900,14 @@ function interactuar(){
     // Reproducir o pausar el video
     if(o.userData.on){
       console.log('📺 Intentando reproducir video...');
+      console.log('📺 Estado del video:', {
+        readyState: o.userData.video.readyState,
+        paused: o.userData.video.paused,
+        currentTime: o.userData.video.currentTime,
+        duration: o.userData.video.duration,
+        videoWidth: o.userData.video.videoWidth,
+        videoHeight: o.userData.video.videoHeight
+      });
       o.userData.video.play()
         .then(()=>{
           console.log('✅ Video reproduciéndose');
@@ -2097,6 +2110,20 @@ function loop(){
     const scale=0.9+Math.abs(Math.sin(t*p.userData.fireSpeed*1.5))*0.2;
     p.scale.set(scale,scale,scale);
   });
+  
+  // Actualizar textura de video del TV si está reproduciéndose
+  if(tvVideo.readyState>=tvVideo.HAVE_CURRENT_DATA&&!tvVideo.paused){
+    tvVideoTexture.needsUpdate=true;
+    // Debug: mostrar una vez que la textura se está actualizando
+    if(!window.tvTextureLogged){
+      console.log('🎬 Actualizando textura de video del TV', {
+        width: tvVideo.videoWidth,
+        height: tvVideo.videoHeight,
+        time: tvVideo.currentTime
+      });
+      window.tvTextureLogged=true;
+    }
+  }
   
   ren.render(scene,cam);requestAnimationFrame(loop);
 }
