@@ -591,6 +591,7 @@ function manejarMensajeRed(message){
   if(message.type==='error'){connectionUI.textContent=message.message;return;}
   if(message.type==='joined'){
     networkId=message.id;currentRoom=message.room;isRoomHost=message.isHost||false;
+    console.log('🎮 Unido a sala:', currentRoom, '| Soy host:', isRoomHost);
     document.getElementById('roomCode').value=currentRoom;
     connectionUI.textContent='Conectado a la sala '+currentRoom+' · '+message.players.length+' jugador(es)'+(isRoomHost?' · Eres el anfitrión':'');
     for(const player of message.players)if(player.id!==networkId)crearRemoto(player);
@@ -837,6 +838,9 @@ document.addEventListener('keydown',e=>{
     if(!currentRoom){msg('Únete a una sala para usar el chat de voz',2500);return;}
     toggleVoice();
   }
+  if(e.code==='KeyM'&&!e.repeat){
+    toggleMusic();
+  }
 });
 document.addEventListener('keyup',e=>keys[e.code]=false);
 document.addEventListener('wheel',e=>{if(!locked)return;sel=(sel+(e.deltaY>0?1:TOOLS.length-1))%TOOLS.length;marcar();});
@@ -1069,13 +1073,17 @@ function updateMusicControl() {
 
 // Toggle de música
 function toggleMusic() {
+  console.log('🎵 toggleMusic llamado | currentRoom:', currentRoom, '| isRoomHost:', isRoomHost);
+  
   // En modo multijugador, solo el host puede controlar la música
   if (currentRoom && !isRoomHost) {
     msg('Solo el anfitrión de la sala puede controlar la música 🎵', 2500);
+    console.log('❌ Acceso denegado: no eres el host');
     return;
   }
   
   musicEnabled = !musicEnabled;
+  console.log('🎵 Cambiando estado de música a:', musicEnabled);
   
   if (musicEnabled) {
     // Activar música
@@ -1162,18 +1170,6 @@ musicElement.addEventListener('error', (e) => {
   if (musicEnabled && currentSongIndex < christmasSongs.length - 1) {
     console.log('🔄 Intentando siguiente villancico...');
     setTimeout(() => playSong(currentSongIndex + 1), 1500);
-  }
-});
-
-// Tecla M para toggle (con debounce)
-let lastMPress = 0;
-document.addEventListener('keydown', (e) => {
-  if (e.code === 'KeyM' && !e.repeat) {
-    const now = Date.now();
-    if (now - lastMPress > 300) { // Debounce de 300ms
-      lastMPress = now;
-      toggleMusic();
-    }
   }
 });
 
