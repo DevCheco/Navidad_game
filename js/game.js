@@ -316,7 +316,7 @@ for(let i=0;i<4;i++){
 for(let i=0;i<8;i++){
   const brasa=new T.Mesh(
     new T.BoxGeometry(0.15,0.08,0.15),
-    new T.MeshBasicMaterial({color:0xff2200,emissive:0xff2200,emissiveIntensity:0.8})
+    new T.MeshBasicMaterial({color:0xff2200})
   );
   brasa.position.set(Math.random()*1.2-0.6,0.05,-0.2+Math.random()*0.2);
   chimenea.add(brasa);
@@ -346,9 +346,7 @@ for(let i=0;i<20;i++){
     new T.MeshBasicMaterial({
       color:i%2===0?0xff4400:0xff1100,
       transparent:true,
-      opacity:0.85,
-      emissive:i%2===0?0xff4400:0xff1100,
-      emissiveIntensity:0.6
+      opacity:0.85
     })
   );
   p.position.set(Math.random()*1.2-0.6,0.25+Math.random()*0.15,-0.2+Math.random()*0.15);
@@ -366,9 +364,7 @@ for(let i=0;i<15;i++){
     new T.MeshBasicMaterial({
       color:i%3===0?0xffaa00:i%3===1?0xff8800:0xff6600,
       transparent:true,
-      opacity:0.75,
-      emissive:0xff8800,
-      emissiveIntensity:0.5
+      opacity:0.75
     })
   );
   p.position.set(Math.random()*1-0.5,0.4+Math.random()*0.2,-0.2+Math.random()*0.1);
