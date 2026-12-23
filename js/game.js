@@ -1229,9 +1229,9 @@ function loop(){
     }
     } // Cierre del if(!sentado)
     
-    // Cuando está sentado, mantener altura baja y no permitir movimiento
+    // Cuando está sentado, mantener altura y posición fija
     if(sentado){
-      jugador.y=-0.25; // Pies casi en el suelo, trasero a ~45cm con piernas dobladas
+      jugador.y = -0.27; // Para que cadera (0.72m) quede a altura de asiento (0.45m)
       enSuelo=true;
       velocidadVertical=0;
     }
@@ -1247,16 +1247,8 @@ function loop(){
   }
   doors.forEach(d=>{const target=d.userData.open?d.userData.angle:0;d.rotation.y+=(target-d.rotation.y)*Math.min(1,dt*7);});
   document.getElementById('room').textContent=nombreHabitacion(jugador.x,jugador.z)+(currentRoom?' · Sala '+currentRoom:'');
-  // Ajustar posición del avatar cuando está sentado
-  if(sentado){
-    // Pequeño ajuste hacia atrás para centrar en el asiento
-    const offsetBack = 0.05;
-    const backX = jugador.x - Math.sin(yaw) * offsetBack;
-    const backZ = jugador.z - Math.cos(yaw) * offsetBack;
-    avatar.position.set(backX, jugador.y + 0.72, backZ);
-  }else{
-    avatar.position.copy(jugador);
-  }
+  // Posicionar avatar - cuando está sentado, simplemente copiar la posición sin ajustes
+  avatar.position.copy(jugador);
   avatar.rotation.y=yaw;
   animarAvatar(avatar,t,playing&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight));
   if(viewMode==='third'){
@@ -1283,18 +1275,11 @@ function loop(){
     cam.rotation.set(pitch,yaw,0);
   }
   for(const other of remotePlayers.values()){
+  for(const other of remotePlayers.values()){
     const state=other.state,dx=state.x-other.avatar.position.x,dz=state.z-other.avatar.position.z;
-    // Ajustar posición si está sentado
-    if(state.sentado){
-      const offsetBack = 0.05;
-      const backX = state.x - Math.sin(state.yaw||0) * offsetBack;
-      const backZ = state.z - Math.cos(state.yaw||0) * offsetBack;
-      other.avatar.position.lerp(new T.Vector3(backX, state.y + 0.72, backZ), Math.min(1,dt*10));
-    }else{
-      other.avatar.position.lerp(new T.Vector3(state.x,state.y,state.z),Math.min(1,dt*10));
-    }
+    other.avatar.position.lerp(new T.Vector3(state.x,state.y,state.z),Math.min(1,dt*10));
     other.avatar.rotation.y=state.yaw||0;
-    other.avatar.userData.sentado=state.sentado||false; // Sincronizar estado de sentado
+    other.avatar.userData.sentado=state.sentado||false;
     animarAvatar(other.avatar,t,Math.hypot(dx,dz)>.04);
   }
   items.forEach(o=>{if(o.userData.t==='luz')o.material.opacity=lucesOn?.55+.45*Math.sin(t*3+o.userData.ph):.15;});
