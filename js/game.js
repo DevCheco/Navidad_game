@@ -744,6 +744,7 @@ let yaw=0,pitch=0,locked=false,playing=false;const keys={};
 const aim={x:0,y:0};
 const alturaJugador=1.78;
 let velocidadVertical=0, enSuelo=true, sueloJugador=0;
+let corriendo=false; // Estado de correr (toggle con Shift)
 const ov=document.getElementById('ov');
 const hint=document.getElementById('hint');
 function modoCursor(){if(!playing||locked)return;ov.style.display='none';msg('Modo cursor: mueve el mouse para apuntar; Q/R gira la vista.',4500);}
@@ -840,6 +841,10 @@ document.addEventListener('keydown',e=>{
   }
   if(e.code==='KeyM'&&!e.repeat){
     toggleMusic();
+  }
+  if((e.code==='ShiftLeft'||e.code==='ShiftRight')&&!e.repeat){
+    corriendo=!corriendo;
+    msg(corriendo?'Modo correr activado 🏃':'Modo caminar activado 🚶',1500);
   }
 });
 document.addEventListener('keyup',e=>keys[e.code]=false);
@@ -943,7 +948,7 @@ let netAccumulator=0;
 function loop(){
   const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   if(playing){
-    const v=(keys.ShiftLeft?4:2.4)*dt;
+    const v=(corriendo?4:2.4)*dt;
     if(!locked){if(keys.KeyQ)yaw+=1.8*dt;if(keys.KeyR)yaw-=1.8*dt;}
     const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
     const m=Math.hypot(f,s)||1,dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*v/m,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*v/m;
