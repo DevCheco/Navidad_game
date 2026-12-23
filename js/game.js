@@ -1011,9 +1011,6 @@ function loop(){
   snow.forEach(s=>{s.position.y-=s.userData.v*dt;if(s.position.y<1.3)s.position.y=3.9;});
   ren.render(scene,cam);requestAnimationFrame(loop);
 }
-loop();
-})();
-
 
 // ============================================
 // SISTEMA DE MÚSICA NAVIDEÑA
@@ -1177,7 +1174,6 @@ musicElement.addEventListener('error', (e) => {
 updateMusicControl();
 console.log('🎄 Sistema de villancicos navideños inicializado con', christmasSongs.length, 'canciones');
 console.log('💡 Reemplaza los archivos en /canciones/ con villancicos navideños colombianos');
-
 
 // ============================================
 // SISTEMA DE CHAT DE VOZ EN TIEMPO REAL
@@ -1443,3 +1439,6 @@ voiceIcon.textContent = '🔇';
 voiceStatus.textContent = 'Desactivado';
 
 console.log('🎤 Sistema de chat de voz inicializado (Tecla T para activar/desactivar)');
+
+loop();
+})();
