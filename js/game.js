@@ -1249,14 +1249,10 @@ function loop(){
   document.getElementById('room').textContent=nombreHabitacion(jugador.x,jugador.z)+(currentRoom?' · Sala '+currentRoom:'');
   // Ajustar posición del avatar cuando está sentado
   if(sentado){
-    // Con piernas a 90°, la cadera debe estar sobre el asiento
-    // Cadera del avatar está a 0.72m del origen del avatar
-    // Asiento de silla está a 0.45m del suelo
-    // Offset hacia atrás: las piernas dobladas se proyectan ~0.4m hacia adelante
-    const offsetBack = 0.4;
+    // Pequeño ajuste hacia atrás para centrar en el asiento
+    const offsetBack = 0.05;
     const backX = jugador.x - Math.sin(yaw) * offsetBack;
     const backZ = jugador.z - Math.cos(yaw) * offsetBack;
-    // Altura: asiento (0.45) - altura de cadera (0.72) = -0.27, más el jugador.y
     avatar.position.set(backX, jugador.y + 0.72, backZ);
   }else{
     avatar.position.copy(jugador);
@@ -1290,7 +1286,7 @@ function loop(){
     const state=other.state,dx=state.x-other.avatar.position.x,dz=state.z-other.avatar.position.z;
     // Ajustar posición si está sentado
     if(state.sentado){
-      const offsetBack = 0.4;
+      const offsetBack = 0.05;
       const backX = state.x - Math.sin(state.yaw||0) * offsetBack;
       const backZ = state.z - Math.cos(state.yaw||0) * offsetBack;
       other.avatar.position.lerp(new T.Vector3(backX, state.y + 0.72, backZ), Math.min(1,dt*10));
