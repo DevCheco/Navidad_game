@@ -114,13 +114,13 @@ function makeDoor(id,label,x,z,axis,width=1.8){
     knob.position.set(doorWidth-0.15,1.05,0.1);
     pivot.add(knob);
     
-    // Panel superior hasta el techo (sin marcos decorativos para evitar z-fighting)
-    const upperH=WALL_HEIGHT-DOOR_FRAME_HEIGHT-0.1;
+    // Panel superior hasta el techo (cierra completamente el espacio)
+    const upperH=WALL_HEIGHT-DOOR_FRAME_HEIGHT;
     const upperPanel=new T.Mesh(
       new T.BoxGeometry(doorWidth,upperH,WALL_THICKNESS),
       wallM
     );
-    upperPanel.position.set(x,DOOR_FRAME_HEIGHT+0.1+upperH/2,z);
+    upperPanel.position.set(x,DOOR_FRAME_HEIGHT+upperH/2,z);
     scene.add(upperPanel);
     cameraBlockers.push(upperPanel);
     
@@ -147,13 +147,13 @@ function makeDoor(id,label,x,z,axis,width=1.8){
     knob.position.set(0.1,1.05,doorWidth-0.15);
     pivot.add(knob);
     
-    // Panel superior hasta el techo (sin marcos decorativos para evitar z-fighting)
-    const upperH=WALL_HEIGHT-DOOR_FRAME_HEIGHT-0.1;
+    // Panel superior hasta el techo (cierra completamente el espacio)
+    const upperH=WALL_HEIGHT-DOOR_FRAME_HEIGHT;
     const upperPanel=new T.Mesh(
       new T.BoxGeometry(WALL_THICKNESS,upperH,doorWidth),
       wallM
     );
-    upperPanel.position.set(x,DOOR_FRAME_HEIGHT+0.1+upperH/2,z);
+    upperPanel.position.set(x,DOOR_FRAME_HEIGHT+upperH/2,z);
     scene.add(upperPanel);
     cameraBlockers.push(upperPanel);
     
