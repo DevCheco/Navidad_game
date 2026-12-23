@@ -385,7 +385,7 @@ chimenea.add(fireGlow);
 // ============================================
 const pesebre=new T.Group();
 pesebre.position.set(-12,0,10.5); // Esquina suroeste, cerca de la ventana
-pesebre.rotation.y=-Math.PI/4; // Rotado 45° para mirar hacia el árbol
+pesebre.rotation.y=Math.PI*0.75; // Rotado 135° para mirar hacia el árbol (de frente)
 scene.add(pesebre);
 
 // ESTRUCTURA DEL ESTABLO mejorada
