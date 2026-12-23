@@ -12,7 +12,64 @@ const l3=new T.PointLight(0xc8d7ff,.8,16);l3.position.set(0,3.2,-7);scene.add(l3
 
 const mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o||{}));
 const wallSolids=[],furnitureSolids=[],floorTargets=[],cameraBlockers=[],doors=[],interactables=[];
-const wallM=mat(0xa0522d,{roughness:.95}),trim=mat(0x343b43,{metalness:.45,roughness:.45}),doorM=mat(0x806044,{roughness:.65}); // Paredes de ladrillo rojo
+
+// Crear textura procedural de ladrillos
+function createBrickTexture(){
+  const canvas=document.createElement('canvas');
+  canvas.width=512;
+  canvas.height=512;
+  const ctx=canvas.getContext('2d');
+  
+  // Fondo de mortero gris
+  ctx.fillStyle='#9a9a9a';
+  ctx.fillRect(0,0,512,512);
+  
+  const brickW=128, brickH=64, mortarW=8;
+  const colors=['#c1593d','#b85538','#a84f35','#c46445','#d16d4a'];
+  
+  // Dibujar filas de ladrillos
+  for(let row=0;row<10;row++){
+    const offsetX=(row%2===0)?0:brickW/2;
+    for(let col=-1;col<5;col++){
+      const x=offsetX+col*(brickW+mortarW);
+      const y=row*(brickH+mortarW);
+      
+      // Color aleatorio para cada ladrillo
+      const brickColor=colors[Math.floor((row*5+col)%colors.length)];
+      ctx.fillStyle=brickColor;
+      ctx.fillRect(x,y,brickW,brickH);
+      
+      // Variaciones de tono en el ladrillo
+      ctx.fillStyle='rgba(0,0,0,0.1)';
+      for(let i=0;i<8;i++){
+        ctx.fillRect(
+          x+Math.random()*brickW,
+          y+Math.random()*brickH,
+          Math.random()*20+10,
+          Math.random()*20+10
+        );
+      }
+      
+      // Sombra en el borde inferior del ladrillo
+      ctx.fillStyle='rgba(0,0,0,0.15)';
+      ctx.fillRect(x,y+brickH-4,brickW,4);
+      
+      // Luz en el borde superior
+      ctx.fillStyle='rgba(255,255,255,0.1)';
+      ctx.fillRect(x,y,brickW,2);
+    }
+  }
+  
+  const texture=new T.CanvasTexture(canvas);
+  texture.wrapS=T.RepeatWrapping;
+  texture.wrapT=T.RepeatWrapping;
+  texture.repeat.set(2,2);
+  return texture;
+}
+
+const brickTexture=createBrickTexture();
+const wallM=new T.MeshStandardMaterial({map:brickTexture,roughness:.95});
+const trim=mat(0x343b43,{metalness:.45,roughness:.45}),doorM=mat(0x806044,{roughness:.65});
 const floor=new T.Mesh(new T.PlaneGeometry(28,24),mat(0x9b958b,{roughness:.72}));floor.rotation.x=-Math.PI/2;scene.add(floor);floorTargets.push(floor);
 const patio=new T.Mesh(new T.PlaneGeometry(14,9),mat(0x69716e,{roughness:.9}));patio.rotation.x=-Math.PI/2;patio.position.set(6,.005,16.5);scene.add(patio);floorTargets.push(patio);
 function parcheSuelo(w,d,x,z,color){
