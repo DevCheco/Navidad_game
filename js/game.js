@@ -1014,18 +1014,7 @@ const musicControl = document.getElementById('musicControl');
 
 // Lista de villancicos navideños - Usar archivos locales o URLs según disponibilidad
 const christmasSongs = [
-  '/canciones/01.mp3', // Reemplazar con villancicos navideños colombianos
-  '/canciones/02.mp3', // Sugerencias: Tutaina, Mi Burrito Sabanero,
-  '/canciones/03.mp3', // Los Peces en el Río, Noche de Paz,
-  '/canciones/04.mp3', // Arre Borriquito, A la Nanita Nana,
-  '/canciones/05.mp3', // Campana sobre Campana, etc.
-  '/canciones/06.mp3',
-  '/canciones/07.mp3',
-  '/canciones/08.mp3',
-  '/canciones/09.mp3',
-  '/canciones/10.mp3',
-  '/canciones/11.mp3',
-  '/canciones/12.mp3'
+  '/canciones/01.mp3' // Agregar más archivos MP3 en la carpeta /canciones/
 ];
 
 let currentSongIndex = 0;
@@ -1053,16 +1042,10 @@ function playSong(index) {
     .catch((error) => {
       console.error('❌ Error al reproducir:', error);
       isChangingSong = false;
-      // Intentar siguiente canción si hay error
-      if (musicEnabled && currentSongIndex < christmasSongs.length - 1) {
-        console.log('🔄 Intentando siguiente canción...');
-        setTimeout(() => playSong(currentSongIndex + 1), 1000);
-      } else {
-        // Si todas fallan, mostrar mensaje
-        msg('Error al cargar villancicos. Coloca archivos MP3 en /canciones/', 3000);
-        musicEnabled = false;
-        updateMusicControl();
-      }
+      // Mostrar mensaje de error
+      msg('No se pudo reproducir la canción. Verifica los archivos en /canciones/', 3000);
+      musicEnabled = false;
+      updateMusicControl();
     });
 }
 
@@ -1111,7 +1094,9 @@ musicControl.addEventListener('click', (e) => {
 musicElement.addEventListener('ended', () => {
   if (musicEnabled) {
     console.log('🔄 Villancico terminado, reproduciendo siguiente...');
-    playSong(currentSongIndex + 1);
+    // Si hay más de una canción, ir a la siguiente; si no, repetir la misma
+    const nextIndex = christmasSongs.length > 1 ? (currentSongIndex + 1) % christmasSongs.length : currentSongIndex;
+    playSong(nextIndex);
   }
 });
 
