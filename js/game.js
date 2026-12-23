@@ -301,6 +301,15 @@ const hogar=new T.Mesh(new T.BoxGeometry(2.4,1.4,0.5),mat(0x1a1410,{roughness:.9
 hogar.position.set(0,0.7,-0.1);
 chimenea.add(hogar);
 
+// Troncos de leña en la base
+const logMat=mat(0x4a2f1a,{roughness:.85});
+for(let i=0;i<3;i++){
+  const log=new T.Mesh(new T.CylinderGeometry(0.08,0.08,1.2,8),logMat);
+  log.rotation.z=Math.PI/2;
+  log.position.set(-0.4+i*0.4,0.15,-0.15+i*0.05);
+  chimenea.add(log);
+}
+
 // Marco/moldura izquierda
 const marcoIzq=new T.Mesh(new T.BoxGeometry(0.25,2.5,0.3),mat(0x8b4830,{roughness:.9}));
 marcoIzq.position.set(-1.45,1.25,-0.15);
@@ -316,19 +325,24 @@ const repisa=new T.Mesh(new T.BoxGeometry(3.5,0.2,0.5),mat(0x3d2a1f,{roughness:.
 repisa.position.set(0,2.5,-0.2);
 chimenea.add(repisa);
 
-// Fuego animado (partículas naranjas) dentro del hogar
+// Fuego animado intenso dentro del hogar
 const fireParticles=[];
-for(let i=0;i<15;i++){
+for(let i=0;i<25;i++){
   const p=new T.Mesh(
-    new T.SphereGeometry(0.08+Math.random()*0.06,8,8),
-    new T.MeshBasicMaterial({color:0xff6600,transparent:true,opacity:0.8})
+    new T.SphereGeometry(0.12+Math.random()*0.08,8,8),
+    new T.MeshBasicMaterial({color:i%3===0?0xff4400:i%3===1?0xff8800:0xffaa00,transparent:true,opacity:0.9})
   );
-  p.position.set(Math.random()*1.6-0.8,0.3+Math.random()*0.4,-0.1);
+  p.position.set(Math.random()*2-1,0.2+Math.random()*0.6,-0.15);
   p.userData.fireOffset=Math.random()*Math.PI*2;
-  p.userData.fireSpeed=0.5+Math.random()*1;
+  p.userData.fireSpeed=0.8+Math.random()*1.5;
   chimenea.add(p);
   fireParticles.push(p);
 }
+
+// Resplandor del fuego (luz cálida)
+const fireGlow=new T.PointLight(0xff6600,1.5,8);
+fireGlow.position.set(0,0.6,-0.1);
+chimenea.add(fireGlow);
 
 // SOFÁ mirando hacia el TV (interactivo con 3 asientos)
 const sofa=new T.Group();
