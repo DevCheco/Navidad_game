@@ -1101,43 +1101,24 @@ tv.add(tvScreen);
 // Crear elemento de video para el TV
 const tvVideo=document.createElement('video');
 
-// BIBLIOTECA DE PELÍCULAS GRATUITAS (Blender Open Movies + Dominio Público)
+// BIBLIOTECA DE PELÍCULAS GRATUITAS (Solo video local por defecto)
+// NOTA: Para agregar videos en streaming, necesitas URLs HTTPS compatibles
 const peliculasDisponibles=[
   {
     id:'local',
     titulo:'Video Local (Navidad sin Ti)',
     url:'/videos/navidad_sin_ti.mp4',
-    duracion:'Local',
+    duracion:'4:03',
     descripcion:'Tu video personal navideño'
-  },
-  {
-    id:'bigbuck',
-    titulo:'Big Buck Bunny',
-    url:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-    duracion:'9:56',
-    descripcion:'Comedia animada - Blender Foundation'
-  },
-  {
-    id:'sintel',
-    titulo:'Sintel',
-    url:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
-    duracion:'14:48',
-    descripcion:'Fantasía épica - Blender Foundation'
-  },
-  {
-    id:'elephant',
-    titulo:'Elephant\'s Dream',
-    url:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
-    duracion:'10:53',
-    descripcion:'Ciencia ficción surreal - Blender Foundation'
-  },
-  {
-    id:'tears',
-    titulo:'Tears of Steel',
-    url:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
-    duracion:'12:14',
-    descripcion:'Sci-fi con actores reales - Blender Foundation'
   }
+  // Puedes agregar más videos locales aquí:
+  // {
+  //   id:'local2',
+  //   titulo:'Otro Video Local',
+  //   url:'/videos/otro_video.mp4',
+  //   duracion:'5:00',
+  //   descripcion:'Descripción del video'
+  // }
 ];
 
 let peliculaActualIndex=0; // Índice de la película actual
