@@ -221,8 +221,34 @@ makeDoor('living-hall','sala y pasillo',-2.2,0,'z',DOOR_W);
 makeDoor('kitchen-hall','cocina y pasillo',2.2,0,'z',DOOR_W);
 makeDoor('west-bedroom','dormitorio oeste',-4,-2.5,'x',DOOR_W);
 makeDoor('east-bedroom','dormitorio este',4,-2.5,'x',DOOR_W);
-makeDoor('bathroom','baño',2,-5,'z',DOOR_W); // Movida a x=2 para coincidir con la abertura
-const windowGlass=new T.Mesh(new T.PlaneGeometry(5.5,2.8),new T.MeshBasicMaterial({color:0x172b48}));windowGlass.position.set(-13.88,2.6,7);windowGlass.rotation.y=Math.PI/2;scene.add(windowGlass);
+makeDoor('bathroom','baño',2,-5,'z',DOOR_W);
+
+// VENTANA GRANDE OESTE CON VISTA A LA NIEVE
+// Vidrio de la ventana
+const windowGlass=new T.Mesh(new T.PlaneGeometry(5.5,2.8),new T.MeshBasicMaterial({color:0x172b48}));
+windowGlass.position.set(-13.88,2.6,7);
+windowGlass.rotation.y=Math.PI/2;
+scene.add(windowGlass);
+
+// Panel inferior (desde suelo hasta ventana)
+const windowBottomPanel=new T.Mesh(
+  new T.BoxGeometry(WALL_THICKNESS,1.2,5.5),
+  wallM
+);
+windowBottomPanel.position.set(-14,0.6,7);
+scene.add(windowBottomPanel);
+cameraBlockers.push(windowBottomPanel);
+
+// Panel superior (desde ventana hasta techo)
+const windowTopPanel=new T.Mesh(
+  new T.BoxGeometry(WALL_THICKNESS,1.2,5.5),
+  wallM
+);
+windowTopPanel.position.set(-14,4.6,7);
+scene.add(windowTopPanel);
+cameraBlockers.push(windowTopPanel);
+
+// Marcos de la ventana
 for(const [z,y,w,h] of [[4.25,2.6,.1,3],[9.75,2.6,.1,3],[7,1.1,5.6,.1],[7,4.1,5.6,.1],[7,2.6,.08,2.9]]){
   const f=new T.Mesh(new T.BoxGeometry(.14,h,w),trim);f.position.set(-13.82,y,z);scene.add(f);
 }
