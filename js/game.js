@@ -1437,11 +1437,15 @@ function animarAvatar(personaje,tiempo,activo){
     limbs.arms[0].rotation.x=.45;limbs.arms[1].rotation.x=.45;
     limbs.body.rotation.x=pulse*.09;limbs.head.rotation.x=-.12+Math.abs(pulse)*.12;
   }else if(emote.type==='kiss'){
-    limbs.arms[1].rotation.z=-.85;limbs.arms[1].rotation.x=-.65;
+    // Brazo derecho (index 1) adelante enviando beso
+    limbs.arms[1].rotation.z=.85;  // Positivo para brazo adelante
+    limbs.arms[1].rotation.x=-.65;
     limbs.head.rotation.x=-.18+Math.max(0,beat)*.08;
-    limbs.body.rotation.z=-.04;
+    limbs.body.rotation.z=.04;  // Leve inclinación hacia el brazo
   }else if(emote.type==='wave'){
-    limbs.arms[1].rotation.z=-1.48+beat*.16;limbs.arms[1].rotation.x=-.15;
+    // Brazo derecho (index 1) adelante saludando
+    limbs.arms[1].rotation.z=1.48+beat*.16;  // Positivo para brazo adelante
+    limbs.arms[1].rotation.x=-.15;
     limbs.arms[0].rotation.x=0;
   }
 }
