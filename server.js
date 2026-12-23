@@ -11,19 +11,8 @@ const STATIC_FILES = {
   '/css/style.css': { file: path.join(__dirname, 'css', 'style.css'), type: 'text/css; charset=utf-8' },
   '/js/game.js': { file: path.join(__dirname, 'js', 'game.js'), type: 'text/javascript; charset=utf-8' },
   '/js/vendor/three.min.js': { file: path.join(__dirname, 'js', 'vendor', 'three.min.js'), type: 'text/javascript; charset=utf-8' },
-  // Canciones de vallenato
-  '/canciones/01.mp3': { file: path.join(__dirname, 'canciones', 'Diomedes Díaz - Ilusiones.mp3'), type: 'audio/mpeg' },
-  '/canciones/02.mp3': { file: path.join(__dirname, 'canciones', 'Inocente, Los Gigantes Del Vallenato.mp3'), type: 'audio/mpeg' },
-  '/canciones/03.mp3': { file: path.join(__dirname, 'canciones', 'La Verdad De Tu Amor, Miguel Morales.mp3'), type: 'audio/mpeg' },
-  '/canciones/04.mp3': { file: path.join(__dirname, 'canciones', 'Las Razones Del Amor Los Diablitos Video.mp3'), type: 'audio/mpeg' },
-  '/canciones/05.mp3': { file: path.join(__dirname, 'canciones', 'Luis Mateus - Quiéreme.mp3'), type: 'audio/mpeg' },
-  '/canciones/06.mp3': { file: path.join(__dirname, 'canciones', 'NO PUEDO VIVIR ASI. AMIN MARTINEZ EL CHICHE.mp3'), type: 'audio/mpeg' },
-  '/canciones/07.mp3': { file: path.join(__dirname, 'canciones', 'No Te Quiero Perder, Binomio de Oro de América - Video Letra.mp3'), type: 'audio/mpeg' },
-  '/canciones/08.mp3': { file: path.join(__dirname, 'canciones', 'No Te Vayas, Los Diablitos Del Vallenato - Vídeo.mp3'), type: 'audio/mpeg' },
-  '/canciones/09.mp3': { file: path.join(__dirname, 'canciones', 'Por Gustarte.mp3'), type: 'audio/mpeg' },
-  '/canciones/10.mp3': { file: path.join(__dirname, 'canciones', 'Que Pena, La Combinación Vallenata, Video Letra - Sentir Vallenato.mp3'), type: 'audio/mpeg' },
-  '/canciones/11.mp3': { file: path.join(__dirname, 'canciones', 'Que Vuelva, Los Diablitos.mp3'), type: 'audio/mpeg' },
-  '/canciones/12.mp3': { file: path.join(__dirname, 'canciones', 'Tu Amor Es Un Milagro, Los Diablitos .mp3'), type: 'audio/mpeg' }
+  // Canciones navideñas
+  '/canciones/01.mp3': { file: path.join(__dirname, 'canciones', '01.mp3'), type: 'audio/mpeg' }
 };
 const MAX_PLAYERS = 8;
 const ROOM_CODE_LENGTH = 5;
