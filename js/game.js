@@ -286,10 +286,10 @@ furniture(-2.4,-9,2.5,.75,1,0xe3e5e2);
 // MUEBLES INTERACTIVOS - SALA DE ESTAR
 // ============================================
 
-// CHIMENEA DECORATIVA en la pared norte de la sala (cerca del árbol)
+// CHIMENEA DECORATIVA centrada en la pared oeste (sala del árbol)
 const chimenea=new T.Group();
-chimenea.position.set(-10,0,-11.5); // Pared norte, posición visible
-chimenea.rotation.y=Math.PI; // Mirando hacia el sur (hacia la sala)
+chimenea.position.set(-13.5,0,6); // Centrada horizontalmente con el árbol
+chimenea.rotation.y=Math.PI/2; // Paralela a la pared oeste, mirando hacia el este
 scene.add(chimenea);
 
 // Base de la chimenea
