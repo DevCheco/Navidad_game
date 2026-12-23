@@ -389,25 +389,25 @@ pesebre.rotation.y=Math.PI*0.75; // Rotado 135° para mirar hacia el árbol (de 
 scene.add(pesebre);
 
 // ESTRUCTURA DEL ESTABLO mejorada
-// Pared trasera de madera rústica
+// Pared trasera de ladrillo rústico
 const backWall=new T.Mesh(
   new T.BoxGeometry(2,1.6,0.1),
-  mat(0x654321,{roughness:.95})
+  mat(0x8b4830,{roughness:.9})
 );
 backWall.position.set(0,0.8,-0.5);
 pesebre.add(backWall);
 
-// Paredes laterales
+// Paredes laterales de ladrillo
 const sideWallL=new T.Mesh(
   new T.BoxGeometry(0.1,1.6,1.2),
-  mat(0x654321,{roughness:.95})
+  mat(0x8b4830,{roughness:.9})
 );
 sideWallL.position.set(-1,0.8,0);
 pesebre.add(sideWallL);
 
 const sideWallR=new T.Mesh(
   new T.BoxGeometry(0.1,1.6,1.2),
-  mat(0x654321,{roughness:.95})
+  mat(0x8b4830,{roughness:.9})
 );
 sideWallR.position.set(1,0.8,0);
 pesebre.add(sideWallR);
