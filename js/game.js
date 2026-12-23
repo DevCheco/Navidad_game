@@ -274,7 +274,7 @@ function furniture(x,z,w,h,d,color){
   const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(color,{roughness:.75}));m.position.set(x,h/2,z);scene.add(m);addFurnitureSolid(x,z,w/2,d/2,h);floorTargets.push(m);cameraBlockers.push(m);
   return m;
 }
-furniture(-11,3.5,4,.9,1.2,0x46525b);
+// furniture(-11,3.5,4,.9,1.2,0x46525b); // ELIMINADO - estorbaba junto a la chimenea
 furniture(-4.2,7,2,.42,1.1,0x765d49);
 // furniture(10.5,7,4,1,1.2,0x50565c); // ELIMINADO - estorbaba frente al sofá/TV
 furniture(7,3.4,2.4,.8,1.6,0x765d49);
@@ -286,9 +286,10 @@ furniture(-2.4,-9,2.5,.75,1,0xe3e5e2);
 // MUEBLES INTERACTIVOS - SALA DE ESTAR
 // ============================================
 
-// CHIMENEA DECORATIVA en la pared oeste de la sala
+// CHIMENEA DECORATIVA en la pared norte de la sala (cerca del árbol)
 const chimenea=new T.Group();
-chimenea.position.set(-13.5,0,4);
+chimenea.position.set(-10,0,-11.5); // Pared norte, posición visible
+chimenea.rotation.y=Math.PI; // Mirando hacia el sur (hacia la sala)
 scene.add(chimenea);
 
 // Base de la chimenea
