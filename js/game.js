@@ -1088,12 +1088,12 @@ interactables.push(sofa);
 // TELEVISOR en mueble (interactivo) - Cocina contra pared este
 const tvStand=furniture(13,8,0.6,0.5,1.2,0x2f2a26);
 const tv=new T.Group();
-tv.position.set(13.4,2.8,8); // Altura ajustada para TV MUCHO más grande
+tv.position.set(13.4,1.5,8); // Altura ajustada para TV grande pero razonable
 scene.add(tv);
 
-// Pantalla del TV (marco negro) - 3 VECES MÁS GRANDE
+// Pantalla del TV (marco negro) - Tamaño perfecto
 const tvScreen=new T.Mesh(
-  new T.BoxGeometry(0.24,4.8,7.2), // 3x más grande que antes (era: 0.12,1.6,2.4)
+  new T.BoxGeometry(0.15,2.0,3.0), // 2.5x el tamaño original (perfecto para ver bien)
   new T.MeshBasicMaterial({color:0x0a0a0a})
 );
 tv.add(tvScreen);
@@ -1294,9 +1294,9 @@ tvVideoTexture.minFilter=T.LinearFilter;
 tvVideoTexture.magFilter=T.LinearFilter;
 tvVideoTexture.format=T.RGBAFormat; // Cambiado a RGBA para mejor compatibilidad
 
-// Contenido de TV con video - 3 VECES MÁS GRANDE
+// Contenido de TV con video - Tamaño perfecto
 const tvContent=new T.Mesh(
-  new T.PlaneGeometry(6.6,4.2), // 3x más grande que antes (era: 2.2,1.4)
+  new T.PlaneGeometry(2.75,1.75), // 2.5x el tamaño original (se ve bien sin ser gigante)
   new T.MeshBasicMaterial({
     map:tvVideoTexture,
     visible:false,
@@ -1304,7 +1304,7 @@ const tvContent=new T.Mesh(
     transparent:false
   })
 );
-tvContent.position.set(-0.14,0,0); // Ajustado para el nuevo tamaño (más separado de la pared)
+tvContent.position.set(-0.09,0,0); // Ajustado para el nuevo tamaño
 tvContent.rotation.y=-Math.PI/2;
 tv.add(tvContent);
 
