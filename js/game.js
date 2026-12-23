@@ -158,7 +158,7 @@ function createWoodFloorTexture(){
 
 const woodFloorTexture=createWoodFloorTexture();
 const floor=new T.Mesh(new T.PlaneGeometry(28,24),new T.MeshStandardMaterial({map:woodFloorTexture,roughness:.35,metalness:0.1}));floor.rotation.x=-Math.PI/2;scene.add(floor);floorTargets.push(floor);
-const patio=new T.Mesh(new T.PlaneGeometry(14,9),mat(0x69716e,{roughness:.9}));patio.rotation.x=-Math.PI/2;patio.position.set(6,.005,16.5);scene.add(patio);floorTargets.push(patio);
+const patio=new T.Mesh(new T.PlaneGeometry(14,9),new T.MeshStandardMaterial({map:woodFloorTexture,roughness:.35,metalness:0.1}));patio.rotation.x=-Math.PI/2;patio.position.set(6,.005,16.5);scene.add(patio);floorTargets.push(patio);
 function parcheSuelo(w,d,x,z,color){
   const m=new T.Mesh(new T.PlaneGeometry(w,d),mat(color,{roughness:.8}));m.rotation.x=-Math.PI/2;m.position.set(x,.008,z);scene.add(m);floorTargets.push(m);
 }
