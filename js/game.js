@@ -609,6 +609,17 @@ function animarAvatar(personaje,tiempo,activo){
   limbs.emoteIcon.visible=emoteActive;
   limbs.body.rotation.set(0,0,0);limbs.head.rotation.set(0,0,0);
   limbs.arms.forEach((arm,index)=>{arm.rotation.set(0,0,index===0?-.08:.08);});
+  
+  // Si está sentado, aplicar postura de sentado
+  if(personaje.userData.sentado){
+    limbs.legs[0].rotation.x=1.57; // Piernas a 90° (sentado)
+    limbs.legs[1].rotation.x=1.57;
+    limbs.arms[0].rotation.x=0.5; // Brazos descansando sobre las piernas
+    limbs.arms[1].rotation.x=0.5;
+    limbs.body.rotation.x=-0.1; // Inclinar ligeramente el torso hacia adelante
+    return; // No aplicar otras animaciones cuando está sentado
+  }
+  
   const swing=activo?Math.sin(tiempo*8)*.42:0;
   limbs.arms[0].rotation.x=swing;limbs.arms[1].rotation.x=-swing;
   limbs.legs[0].rotation.x=-swing;limbs.legs[1].rotation.x=swing;
@@ -645,7 +656,7 @@ function mostrarEmote(personaje,type,startedAt=clock.elapsedTime){
   personaje.userData.emote={type,startedAt};
 }
 let jugador=new T.Vector3(-7,0,10.5);
-let avatar=crearAvatar(playerOptions);scene.add(avatar);avatar.visible=false;
+let avatar=crearAvatar(playerOptions);scene.add(avatar);avatar.visible=false;avatar.userData.sentado=false;
 let networkSocket=null,networkId=null,currentRoom='',remotePlayers=new Map(),applyingRemote=false,conectandoSala=false,isRoomHost=false;
 const connectionUI=document.getElementById('connection');
 // Autochequeo de interfaz: detecta caché mezclada (HTML nuevo con JS viejo o al revés)
@@ -1075,11 +1086,13 @@ function interactuar(){
       // Levantarse
       sentado=false;
       seatObject=null;
+      avatar.userData.sentado=false; // Actualizar estado del avatar
       msg('Te levantaste');
     }else{
       // Sentarse
       sentado=true;
       seatObject=o;
+      avatar.userData.sentado=true; // Actualizar estado del avatar
       // Mover jugador a la posición del asiento
       if(o.userData.seatPos){
         jugador.x=o.userData.seatPos.x;
@@ -1218,7 +1231,7 @@ function loop(){
     
     // Cuando está sentado, mantener altura baja y no permitir movimiento
     if(sentado){
-      jugador.y=0.45; // Altura sentado (45cm sobre el suelo)
+      jugador.y=-0.25; // Pies casi en el suelo, trasero a ~45cm con piernas dobladas
       enSuelo=true;
       velocidadVertical=0;
     }
@@ -1227,14 +1240,20 @@ function loop(){
     netAccumulator+=dt;
     if(netAccumulator>=.066){
       netAccumulator=0;
-      enviarRed({type:'state',state:{x:jugador.x,y:jugador.y,z:jugador.z,yaw,view:viewMode}});
+      enviarRed({type:'state',state:{x:jugador.x,y:jugador.y,z:jugador.z,yaw,view:viewMode,sentado}});
     }
   }else{
     hint.style.opacity=0;
   }
   doors.forEach(d=>{const target=d.userData.open?d.userData.angle:0;d.rotation.y+=(target-d.rotation.y)*Math.min(1,dt*7);});
   document.getElementById('room').textContent=nombreHabitacion(jugador.x,jugador.z)+(currentRoom?' · Sala '+currentRoom:'');
-  avatar.position.copy(jugador);avatar.rotation.y=yaw;
+  // Ajustar posición del avatar (más alto cuando está sentado para que coincida con el asiento)
+  if(sentado){
+    avatar.position.set(jugador.x,jugador.y+0.7,jugador.z); // Elevar el avatar para compensar piernas dobladas
+  }else{
+    avatar.position.copy(jugador);
+  }
+  avatar.rotation.y=yaw;
   animarAvatar(avatar,t,playing&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight));
   if(viewMode==='third'){
     const distance=4,orbitOffsets=[0,.45,-.45,.85,-.85,1.25,-1.25];
@@ -1261,7 +1280,10 @@ function loop(){
   }
   for(const other of remotePlayers.values()){
     const state=other.state,dx=state.x-other.avatar.position.x,dz=state.z-other.avatar.position.z;
-    other.avatar.position.lerp(new T.Vector3(state.x,state.y,state.z),Math.min(1,dt*10));other.avatar.rotation.y=state.yaw||0;
+    // Ajustar posición Y si está sentado
+    const targetY = state.sentado ? state.y + 0.7 : state.y;
+    other.avatar.position.lerp(new T.Vector3(state.x,targetY,state.z),Math.min(1,dt*10));other.avatar.rotation.y=state.yaw||0;
+    other.avatar.userData.sentado=state.sentado||false; // Sincronizar estado de sentado
     animarAvatar(other.avatar,t,Math.hypot(dx,dz)>.04);
   }
   items.forEach(o=>{if(o.userData.t==='luz')o.material.opacity=lucesOn?.55+.45*Math.sin(t*3+o.userData.ph):.15;});
