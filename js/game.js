@@ -34,8 +34,8 @@ function addFurnitureSolid(x,z,halfX,halfZ,top){furnitureSolids.push({minX:x-hal
 // Sistema mejorado de construcción de paredes sin juntas visibles
 const WALL_THICKNESS=0.18;
 const WALL_HEIGHT=5.2;
-const DOOR_HEIGHT=2.1; // Altura realista de puerta residencial
-const DOOR_FRAME_HEIGHT=2.2; // Marco ligeramente más alto que la puerta
+const DOOR_HEIGHT=2.4; // Puerta más alta (moderna)
+const DOOR_FRAME_HEIGHT=2.55; // Marco ligeramente más alto que la puerta
 
 function createWall(x1,z1,x2,z2,openings=[]){
   const isHorizontal=Math.abs(z2-z1)<0.01;
