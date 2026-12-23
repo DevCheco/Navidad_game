@@ -381,309 +381,531 @@ fireGlow.position.set(0,0.5,-0.1);
 chimenea.add(fireGlow);
 
 // ============================================
-// PESEBRE NAVIDEÑO (Belén completo)
+// PESEBRE NAVIDEÑO (Belén completo y mejorado)
 // ============================================
 const pesebre=new T.Group();
 pesebre.position.set(-12,0,10.5); // Esquina suroeste, cerca de la ventana
+pesebre.rotation.y=-Math.PI/4; // Rotado 45° para mirar hacia el árbol
 scene.add(pesebre);
 
-// ESTRUCTURA DEL ESTABLO
-// Techo de paja/madera
-const techo=new T.Mesh(
-  new T.ConeGeometry(1.2,0.8,4),
-  mat(0x8b7355,{roughness:.9})
+// ESTRUCTURA DEL ESTABLO mejorada
+// Pared trasera de madera rústica
+const backWall=new T.Mesh(
+  new T.BoxGeometry(2,1.6,0.1),
+  mat(0x654321,{roughness:.95})
 );
-techo.position.set(0,1.4,0);
+backWall.position.set(0,0.8,-0.5);
+pesebre.add(backWall);
+
+// Paredes laterales
+const sideWallL=new T.Mesh(
+  new T.BoxGeometry(0.1,1.6,1.2),
+  mat(0x654321,{roughness:.95})
+);
+sideWallL.position.set(-1,0.8,0);
+pesebre.add(sideWallL);
+
+const sideWallR=new T.Mesh(
+  new T.BoxGeometry(0.1,1.6,1.2),
+  mat(0x654321,{roughness:.95})
+);
+sideWallR.position.set(1,0.8,0);
+pesebre.add(sideWallR);
+
+// Techo de paja/madera mejorado
+const techo=new T.Mesh(
+  new T.ConeGeometry(1.5,1,4),
+  mat(0xdaa520,{roughness:.95})
+);
+techo.position.set(0,2.1,0);
 techo.rotation.y=Math.PI/4;
 pesebre.add(techo);
 
 // Vigas de madera del establo
-const vigaMat=mat(0x5a4a3c,{roughness:.85});
+const vigaMat=mat(0x3d2a1f,{roughness:.9});
 const vigas=[
-  [0.05,0.8,-0.6], [0.05,0.8,0.6], // Columnas delanteras
-  [-0.6,0.8,0], [0.6,0.8,0]        // Columnas laterales
+  [-1,0.8,0.55], [1,0.8,0.55],      // Columnas delanteras
+  [-1,0.8,-0.55], [1,0.8,-0.55]     // Columnas traseras
 ];
 vigas.forEach(([x,y,z])=>{
-  const viga=new T.Mesh(new T.CylinderGeometry(0.05,0.05,0.8,8),vigaMat);
+  const viga=new T.Mesh(new T.CylinderGeometry(0.07,0.08,1.6,8),vigaMat);
   viga.position.set(x,y,z);
   pesebre.add(viga);
 });
 
-// Paja en el suelo
-for(let i=0;i<12;i++){
+// Paja en el suelo (más densa y realista)
+for(let i=0;i<25;i++){
   const paja=new T.Mesh(
-    new T.BoxGeometry(0.08,0.02,0.15),
-    mat(0xdaa520,{roughness:.95})
+    new T.CylinderGeometry(0.015,0.015,0.2,6),
+    mat(0xf4a460,{roughness:.95})
   );
   paja.position.set(
-    Math.random()*1.4-0.7,
+    Math.random()*1.6-0.8,
     0.01,
-    Math.random()*1.4-0.7
+    Math.random()*0.8-0.2
   );
-  paja.rotation.y=Math.random()*Math.PI;
+  paja.rotation.set(
+    Math.random()*0.5,
+    Math.random()*Math.PI*2,
+    Math.random()*0.5
+  );
   pesebre.add(paja);
 }
 
-// NIÑO JESÚS en el pesebre (centro)
+// NIÑO JESÚS en el pesebre mejorado (centro, adelante)
 const cuna=new T.Mesh(
-  new T.BoxGeometry(0.25,0.15,0.35),
-  mat(0x8b7355,{roughness:.8})
+  new T.BoxGeometry(0.3,0.12,0.4),
+  mat(0x654321,{roughness:.85})
 );
-cuna.position.set(0,0.08,0);
+cuna.position.set(0,0.06,0.2);
 pesebre.add(cuna);
 
+// Paja dentro de la cuna
+for(let i=0;i<8;i++){
+  const straw=new T.Mesh(
+    new T.CylinderGeometry(0.01,0.01,0.1,6),
+    mat(0xf4a460,{roughness:.95})
+  );
+  straw.position.set(
+    Math.random()*0.2-0.1,
+    0.08,
+    0.2+Math.random()*0.2-0.1
+  );
+  straw.rotation.set(Math.random(),Math.random()*Math.PI*2,Math.random());
+  pesebre.add(straw);
+}
+
 const babyJesus=new T.Mesh(
-  new T.SphereGeometry(0.08,8,8),
-  mat(0xf5deb3,{roughness:.7})
+  new T.SphereGeometry(0.09,10,10),
+  mat(0xffdab9,{roughness:.6})
 );
-babyJesus.position.set(0,0.2,0);
+babyJesus.position.set(0,0.22,0.2);
+babyJesus.scale.set(1,1.1,0.9);
 pesebre.add(babyJesus);
 
-// Manta del bebé
+// Manta del bebé (blanca con detalles)
 const blanket=new T.Mesh(
-  new T.BoxGeometry(0.2,0.05,0.25),
-  mat(0xffffff,{roughness:.6})
+  new T.BoxGeometry(0.22,0.06,0.28),
+  mat(0xfffaf0,{roughness:.5})
 );
-blanket.position.set(0,0.15,0);
+blanket.position.set(0,0.15,0.2);
 pesebre.add(blanket);
 
-// MARÍA (a la izquierda del bebé)
+// Resplandor sobre el niño Jesús
+const halo=new T.Mesh(
+  new T.RingGeometry(0.08,0.12,16),
+  new T.MeshBasicMaterial({color:0xffd700,transparent:true,opacity:0.6,side:T.DoubleSide})
+);
+halo.position.set(0,0.35,0.15);
+halo.rotation.x=-Math.PI/2;
+pesebre.add(halo);
+
+// MARÍA (a la izquierda del bebé, arrodillada mirando al niño)
 const maria=new T.Group();
-maria.position.set(-0.35,0,0.1);
+maria.position.set(-0.4,0,0.25);
+maria.rotation.y=0.4; // Mirando hacia el bebé
 pesebre.add(maria);
 
-// Cuerpo de María (vestido azul)
+// Cuerpo de María (vestido azul celeste)
 const mariaBody=new T.Mesh(
-  new T.ConeGeometry(0.15,0.5,8),
-  mat(0x4169e1,{roughness:.8})
+  new T.ConeGeometry(0.18,0.55,10),
+  mat(0x4682b4,{roughness:.75})
 );
-mariaBody.position.y=0.25;
+mariaBody.position.y=0.28;
 maria.add(mariaBody);
 
 // Cabeza de María
 const mariaHead=new T.Mesh(
-  new T.SphereGeometry(0.08,8,8),
-  mat(0xf5deb3,{roughness:.7})
+  new T.SphereGeometry(0.09,10,10),
+  mat(0xffdab9,{roughness:.6})
 );
-mariaHead.position.y=0.55;
+mariaHead.position.y=0.6;
 maria.add(mariaHead);
 
-// Velo de María
+// Velo/manto de María (azul claro)
 const veil=new T.Mesh(
-  new T.ConeGeometry(0.1,0.15,8),
+  new T.ConeGeometry(0.11,0.2,10),
   mat(0x87ceeb,{roughness:.7})
 );
-veil.position.set(0,0.6,0);
+veil.position.set(0,0.68,0);
 maria.add(veil);
 
-// JOSÉ (a la derecha del bebé)
+// Manos de María (orando)
+const mariaHands=new T.Mesh(
+  new T.BoxGeometry(0.12,0.06,0.05),
+  mat(0xffdab9,{roughness:.6})
+);
+mariaHands.position.set(0,0.4,0.12);
+maria.add(mariaHands);
+
+// JOSÉ (a la derecha del bebé, de pie mirando al niño)
 const jose=new T.Group();
-jose.position.set(0.35,0,0.1);
+jose.position.set(0.4,0,0.25);
+jose.rotation.y=-0.4; // Mirando hacia el bebé
 pesebre.add(jose);
 
-// Cuerpo de José (túnica café)
+// Cuerpo de José (túnica café/terracota)
 const joseBody=new T.Mesh(
-  new T.ConeGeometry(0.15,0.55,8),
-  mat(0x8b4513,{roughness:.85})
+  new T.ConeGeometry(0.18,0.65,10),
+  mat(0xa0522d,{roughness:.85})
 );
-joseBody.position.y=0.28;
+joseBody.position.y=0.33;
 jose.add(joseBody);
 
 // Cabeza de José
 const joseHead=new T.Mesh(
-  new T.SphereGeometry(0.08,8,8),
-  mat(0xd2b48c,{roughness:.7})
+  new T.SphereGeometry(0.09,10,10),
+  mat(0xd2b48c,{roughness:.65})
 );
-joseHead.position.y=0.6;
+joseHead.position.y=0.7;
 jose.add(joseHead);
 
 // Barba de José
 const beard=new T.Mesh(
-  new T.BoxGeometry(0.08,0.08,0.05),
+  new T.ConeGeometry(0.08,0.12,8),
   mat(0x654321,{roughness:.9})
 );
-beard.position.set(0,0.55,0.05);
+beard.position.set(0,0.63,0.06);
+beard.rotation.x=0.3;
 jose.add(beard);
 
-// Bastón de José
-const staff=new T.Mesh(
-  new T.CylinderGeometry(0.015,0.015,0.6,8),
-  mat(0x654321,{roughness:.8})
+// Manto de José
+const joseCape=new T.Mesh(
+  new T.BoxGeometry(0.3,0.5,0.1),
+  mat(0x8b4513,{roughness:.8})
 );
-staff.position.set(0.12,0.3,-0.05);
-staff.rotation.z=-0.3;
+joseCape.position.set(0,0.35,-0.08);
+jose.add(joseCape);
+
+// Bastón de José (pastor)
+const staff=new T.Mesh(
+  new T.CylinderGeometry(0.02,0.02,0.75,8),
+  mat(0x654321,{roughness:.85})
+);
+staff.position.set(0.15,0.38,-0.05);
+staff.rotation.z=-0.2;
 jose.add(staff);
 
-// BUEY (animal de granja, a la izquierda atrás)
+// Curva del bastón
+const staffCurve=new T.Mesh(
+  new T.TorusGeometry(0.06,0.02,8,12,Math.PI),
+  mat(0x654321,{roughness:.85})
+);
+staffCurve.position.set(0.15,0.72,-0.05);
+staffCurve.rotation.z=Math.PI/2;
+jose.add(staffCurve);
+
+// BUEY (atrás a la izquierda)
 const ox=new T.Group();
-ox.position.set(-0.5,0,-0.4);
+ox.position.set(-0.5,0,-0.15);
+ox.rotation.y=0.3;
 pesebre.add(ox);
 
 const oxBody=new T.Mesh(
-  new T.BoxGeometry(0.25,0.2,0.35),
+  new T.BoxGeometry(0.3,0.25,0.4),
   mat(0x8b4513,{roughness:.85})
 );
-oxBody.position.y=0.2;
+oxBody.position.y=0.25;
+oxBody.scale.set(1,0.9,1.1);
 ox.add(oxBody);
 
 const oxHead=new T.Mesh(
-  new T.BoxGeometry(0.15,0.15,0.18),
+  new T.BoxGeometry(0.18,0.18,0.22),
   mat(0x8b4513,{roughness:.85})
 );
-oxHead.position.set(0,0.22,0.22);
+oxHead.position.set(0,0.26,0.28);
 ox.add(oxHead);
 
 // Cuernos del buey
-[-0.06,0.06].forEach(x=>{
+[-0.08,0.08].forEach(x=>{
   const horn=new T.Mesh(
-    new T.ConeGeometry(0.02,0.08,6),
-    mat(0xf5deb3,{roughness:.7})
+    new T.ConeGeometry(0.025,0.12,8),
+    mat(0xf5deb3,{roughness:.6})
   );
-  horn.position.set(x,0.3,0.22);
-  horn.rotation.x=-0.3;
+  horn.position.set(x,0.36,0.28);
+  horn.rotation.x=-0.4;
+  horn.rotation.z=x<0?-0.3:0.3;
   ox.add(horn);
 });
 
-// BURRO (animal de granja, a la derecha atrás)
+// Orejas del buey
+[-0.1,0.1].forEach(x=>{
+  const ear=new T.Mesh(
+    new T.BoxGeometry(0.08,0.12,0.02),
+    mat(0x654321,{roughness:.8})
+  );
+  ear.position.set(x,0.32,0.28);
+  ear.rotation.y=x<0?-0.5:0.5;
+  ox.add(ear);
+});
+
+// BURRO (atrás a la derecha)
 const donkey=new T.Group();
-donkey.position.set(0.5,0,-0.4);
+donkey.position.set(0.5,0,-0.15);
+donkey.rotation.y=-0.3;
 pesebre.add(donkey);
 
 const donkeyBody=new T.Mesh(
-  new T.BoxGeometry(0.22,0.18,0.3),
+  new T.BoxGeometry(0.26,0.22,0.35),
   mat(0x696969,{roughness:.85})
 );
-donkeyBody.position.y=0.18;
+donkeyBody.position.y=0.22;
 donkey.add(donkeyBody);
 
 const donkeyHead=new T.Mesh(
-  new T.BoxGeometry(0.12,0.14,0.16),
+  new T.BoxGeometry(0.14,0.16,0.18),
   mat(0x696969,{roughness:.85})
 );
-donkeyHead.position.set(0,0.2,0.2);
+donkeyHead.position.set(0,0.24,0.24);
 donkey.add(donkeyHead);
 
-// Orejas del burro
-[-0.05,0.05].forEach(x=>{
+// Orejas largas del burro
+[-0.06,0.06].forEach(x=>{
   const ear=new T.Mesh(
-    new T.ConeGeometry(0.03,0.12,6),
+    new T.ConeGeometry(0.04,0.16,8),
     mat(0x696969,{roughness:.85})
   );
-  ear.position.set(x,0.3,0.2);
-  ear.rotation.x=-0.5;
+  ear.position.set(x,0.36,0.24);
+  ear.rotation.x=-0.3;
+  ear.rotation.z=x<0?-0.2:0.2;
   donkey.add(ear);
 });
 
-// REYES MAGOS (tres reyes, detrás)
+// Hocico del burro
+const snout=new T.Mesh(
+  new T.BoxGeometry(0.08,0.06,0.08),
+  mat(0xdcdcdc,{roughness:.8})
+);
+snout.position.set(0,0.2,0.32);
+donkey.add(snout);
+
+// LOS TRES REYES MAGOS (atrás, en fila)
 const reyes=[
-  {x:-0.6,color:0x8b0000,regalo:0xffd700}, // Melchor (rojo, oro)
-  {x:0,color:0x0000cd,regalo:0xffffff},    // Gaspar (azul, incienso)
-  {x:0.6,color:0x2f4f4f,regalo:0x8b4513}   // Baltasar (oscuro, mirra)
+  {x:-0.65,z:-0.3,color:0xdc143c,giftColor:0xffd700,name:'Melchor'}, // Rojo, oro
+  {x:0,z:-0.4,color:0x191970,giftColor:0xffffff,name:'Gaspar'},      // Azul marino, incienso
+  {x:0.65,z:-0.3,color:0x2f4f4f,giftColor:0x8b4513,name:'Baltasar'}  // Verde oscuro, mirra
 ];
 
-reyes.forEach(rey=>{
+reyes.forEach((rey,idx)=>{
   const mago=new T.Group();
-  mago.position.set(rey.x,0,-0.7);
+  mago.position.set(rey.x,0,rey.z);
+  mago.rotation.y=(idx-1)*0.2; // Ligeramente mirando al centro
   pesebre.add(mago);
   
   // Túnica del rey
   const robe=new T.Mesh(
-    new T.ConeGeometry(0.12,0.45,8),
+    new T.ConeGeometry(0.15,0.55,10),
     mat(rey.color,{roughness:.7})
   );
-  robe.position.y=0.23;
+  robe.position.y=0.28;
   mago.add(robe);
   
   // Cabeza
+  const skin=idx===2?0x8b4513:0xffdab9; // Baltasar con piel más oscura
   const head=new T.Mesh(
-    new T.SphereGeometry(0.07,8,8),
-    mat(rey.x===0.6?0x654321:0xf5deb3,{roughness:.7})
+    new T.SphereGeometry(0.08,10,10),
+    mat(skin,{roughness:.65})
   );
-  head.position.y=0.5;
+  head.position.y=0.6;
   mago.add(head);
   
-  // Corona
-  const crown=new T.Mesh(
-    new T.CylinderGeometry(0.06,0.07,0.08,8),
-    mat(0xffd700,{roughness:.3})
+  // Corona dorada elaborada
+  const crownBase=new T.Mesh(
+    new T.CylinderGeometry(0.08,0.09,0.06,8),
+    mat(0xffd700,{roughness:.2})
   );
-  crown.position.y=0.58;
-  mago.add(crown);
+  crownBase.position.y=0.68;
+  mago.add(crownBase);
   
-  // Regalo
-  const gift=new T.Mesh(
-    new T.BoxGeometry(0.08,0.08,0.08),
-    mat(rey.regalo,{roughness:.6})
+  // Puntas de la corona
+  for(let i=0;i<5;i++){
+    const spike=new T.Mesh(
+      new T.ConeGeometry(0.02,0.06,6),
+      mat(0xffd700,{roughness:.2})
+    );
+    const angle=(i/5)*Math.PI*2;
+    spike.position.set(
+      Math.sin(angle)*0.08,
+      0.74,
+      Math.cos(angle)*0.08
+    );
+    mago.add(spike);
+  }
+  
+  // Barba
+  if(idx!==1){ // Melchor y Baltasar tienen barba
+    const mageBeard=new T.Mesh(
+      new T.ConeGeometry(0.08,0.14,8),
+      mat(idx===2?0x1a1a1a:0x808080,{roughness:.9})
+    );
+    mageBeard.position.set(0,0.52,0.06);
+    mageBeard.rotation.x=0.3;
+    mago.add(mageBeard);
+  }
+  
+  // Manto real
+  const cape=new T.Mesh(
+    new T.BoxGeometry(0.28,0.45,0.08),
+    mat(rey.color===0xdc143c?0x8b0000:rey.color===0x191970?0x000080:0x006400,{roughness:.6})
   );
-  gift.position.set(0.1,0.3,0.05);
+  cape.position.set(0,0.3,-0.08);
+  mago.add(cape);
+  
+  // Regalo en las manos
+  const gift=new T.Mesh(
+    new T.BoxGeometry(0.1,0.1,0.1),
+    mat(rey.giftColor,{roughness:.4})
+  );
+  gift.position.set(0.12,0.4,0.08);
   mago.add(gift);
+  
+  // Lazo del regalo
+  const ribbon=new T.Mesh(
+    new T.BoxGeometry(0.12,0.02,0.02),
+    mat(0xff0000,{roughness:.5})
+  );
+  ribbon.position.set(0.12,0.45,0.08);
+  mago.add(ribbon);
 });
 
-// ÁNGEL sobre el establo
+// ÁNGEL sobre el establo (más detallado)
 const angel=new T.Group();
-angel.position.set(0,1.8,0);
+angel.position.set(0,2.3,0);
 pesebre.add(angel);
 
 const angelBody=new T.Mesh(
-  new T.ConeGeometry(0.1,0.25,8),
-  mat(0xffffff,{roughness:.4})
+  new T.ConeGeometry(0.12,0.3,10),
+  mat(0xffffff,{roughness:.3})
 );
+angelBody.position.y=0.15;
 angel.add(angelBody);
 
 const angelHead=new T.Mesh(
-  new T.SphereGeometry(0.06,8,8),
-  mat(0xf5deb3,{roughness:.6})
+  new T.SphereGeometry(0.07,10,10),
+  mat(0xffdab9,{roughness:.5})
 );
-angelHead.position.y=0.18;
+angelHead.position.y=0.35;
 angel.add(angelHead);
 
-// Alas del ángel
-[-0.08,0.08].forEach(x=>{
+// Aureola del ángel
+const angelHalo=new T.Mesh(
+  new T.TorusGeometry(0.08,0.015,8,16),
+  mat(0xffd700,{roughness:.2})
+);
+angelHalo.position.y=0.45;
+angelHalo.rotation.x=Math.PI/2;
+angel.add(angelHalo);
+
+// Alas grandes del ángel
+[-0.12,0.12].forEach(x=>{
   const wing=new T.Mesh(
-    new T.BoxGeometry(0.15,0.2,0.02),
-    mat(0xffffff,{roughness:.3})
+    new T.BoxGeometry(0.22,0.28,0.03),
+    mat(0xffffff,{roughness:.2})
   );
-  wing.position.set(x,0.05,-0.05);
-  wing.rotation.y=x<0?-0.5:0.5;
+  wing.position.set(x,0.18,-0.08);
+  wing.rotation.y=x<0?-0.6:0.6;
+  wing.rotation.z=x<0?0.3:-0.3;
   angel.add(wing);
+  
+  // Detalles de plumas
+  for(let i=0;i<3;i++){
+    const feather=new T.Mesh(
+      new T.BoxGeometry(0.06,0.08,0.01),
+      mat(0xf0f0f0,{roughness:.3})
+    );
+    feather.position.set(x+(x<0?-0.08:0.08),0.18-i*0.08,-0.09);
+    feather.rotation.y=x<0?-0.6:0.6;
+    angel.add(feather);
+  }
 });
 
-// ESTRELLA DE BELÉN brillante
-const star=new T.Mesh(
-  new T.SphereGeometry(0.08,8,8),
+// Trompeta del ángel
+const trumpet=new T.Mesh(
+  new T.ConeGeometry(0.04,0.15,8),
+  mat(0xffd700,{roughness:.3})
+);
+trumpet.position.set(-0.1,0.25,0.08);
+trumpet.rotation.set(0,0,Math.PI/3);
+angel.add(trumpet);
+
+// ESTRELLA DE BELÉN brillante y grande
+const starGroup=new T.Group();
+starGroup.position.set(0,2.8,-0.3);
+pesebre.add(starGroup);
+
+// Núcleo de la estrella
+const starCore=new T.Mesh(
+  new T.SphereGeometry(0.1,12,12),
   new T.MeshBasicMaterial({color:0xffff00})
 );
-star.position.set(0,2.2,0);
-pesebre.add(star);
+starGroup.add(starCore);
 
-// Luz de la estrella
-const starLight=new T.PointLight(0xffff00,1,5);
-starLight.position.set(0,2.2,0);
+// Rayos de la estrella (8 puntas)
+for(let i=0;i<8;i++){
+  const ray=new T.Mesh(
+    new T.ConeGeometry(0.03,0.2,6),
+    new T.MeshBasicMaterial({color:0xffd700,transparent:true,opacity:0.9})
+  );
+  const angle=(i/8)*Math.PI*2;
+  ray.position.set(Math.sin(angle)*0.12,Math.cos(angle)*0.12,0);
+  ray.rotation.z=-angle+Math.PI/2;
+  starGroup.add(ray);
+}
+
+// Luz brillante de la estrella
+const starLight=new T.PointLight(0xffff00,1.5,8);
+starLight.position.set(0,2.8,-0.3);
 pesebre.add(starLight);
 
-// OVEJAS (dos ovejas pequeñas)
-[-0.3,0.3].forEach((x,i)=>{
+// OVEJAS (tres ovejas pequeñas adelante)
+[-0.5,0,0.5].forEach((xPos,i)=>{
   const sheep=new T.Group();
-  sheep.position.set(x,0,-0.6);
+  sheep.position.set(xPos+Math.random()*0.1,0,0.45+Math.random()*0.1);
+  sheep.rotation.y=(i-1)*0.3;
   pesebre.add(sheep);
   
+  // Cuerpo esponjoso
   const body=new T.Mesh(
-    new T.SphereGeometry(0.1,8,8),
-    mat(0xf5f5f5,{roughness:.9})
+    new T.SphereGeometry(0.11,10,10),
+    mat(0xfffaf0,{roughness:.95})
   );
-  body.position.y=0.1;
-  body.scale.set(1,0.8,1.2);
+  body.position.y=0.12;
+  body.scale.set(1,0.85,1.3);
   sheep.add(body);
   
+  // Cabeza negra
   const head=new T.Mesh(
-    new T.SphereGeometry(0.06,8,8),
-    mat(0xdcdcdc,{roughness:.8})
+    new T.SphereGeometry(0.07,8,8),
+    mat(0x2f2f2f,{roughness:.85})
   );
-  head.position.set(0,0.1,0.13);
+  head.position.set(0,0.12,0.16);
+  head.scale.set(0.9,1,1);
   sheep.add(head);
+  
+  // Orejas
+  [-0.04,0.04].forEach(x=>{
+    const ear=new T.Mesh(
+      new T.BoxGeometry(0.03,0.04,0.02),
+      mat(0x2f2f2f,{roughness:.85})
+    );
+    ear.position.set(x,0.15,0.16);
+    sheep.add(ear);
+  });
+  
+  // Patas
+  [-0.05,0.05].forEach(x=>{
+    [-0.05,0.05].forEach(z=>{
+      const leg=new T.Mesh(
+        new T.CylinderGeometry(0.015,0.015,0.12,6),
+        mat(0x2f2f2f,{roughness:.85})
+      );
+      leg.position.set(x,0.06,z);
+      sheep.add(leg);
+    });
+  });
 });
 
-console.log('🌟 Pesebre navideño completo agregado en la esquina suroeste');
+console.log('🌟 Pesebre navideño mejorado - todos mirando hacia el árbol de Navidad');
 
 // SOFÁ mirando hacia el TV (interactivo con 3 asientos)
 const sofa=new T.Group();
