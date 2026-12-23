@@ -454,7 +454,7 @@ function mostrarEmote(personaje,type,startedAt=clock.elapsedTime){
 }
 let jugador=new T.Vector3(-7,0,10.5);
 let avatar=crearAvatar(playerOptions);scene.add(avatar);avatar.visible=false;
-let networkSocket=null,networkId=null,currentRoom='',remotePlayers=new Map(),applyingRemote=false,conectandoSala=false;
+let networkSocket=null,networkId=null,currentRoom='',remotePlayers=new Map(),applyingRemote=false,conectandoSala=false,isRoomHost=false;
 const connectionUI=document.getElementById('connection');
 // Autochequeo de interfaz: detecta caché mezclada (HTML nuevo con JS viejo o al revés)
 (function auditarUI(){
@@ -590,9 +590,9 @@ function aplicarPasoEncargo(step,local=false){
 function manejarMensajeRed(message){
   if(message.type==='error'){connectionUI.textContent=message.message;return;}
   if(message.type==='joined'){
-    networkId=message.id;currentRoom=message.room;
+    networkId=message.id;currentRoom=message.room;isRoomHost=message.isHost||false;
     document.getElementById('roomCode').value=currentRoom;
-    connectionUI.textContent='Conectado a la sala '+currentRoom+' · '+message.players.length+' jugador(es)';
+    connectionUI.textContent='Conectado a la sala '+currentRoom+' · '+message.players.length+' jugador(es)'+(isRoomHost?' · Eres el anfitrión':'');
     for(const player of message.players)if(player.id!==networkId)crearRemoto(player);
     for(const door of doors)door.userData.open=!!message.game.doors[door.userData.label];
     for(const item of message.game.items)aplicarItemCompartido(item);
@@ -622,6 +622,11 @@ function manejarMensajeRed(message){
     }else if(event.action==='emote'){
       const other=remotePlayers.get(event.playerId);
       if(other)mostrarEmote(other.avatar,event.emote);
+    }else if(event.action==='music-control'){
+      // Solo el host puede controlar la música, aplicar cambios sincronizados
+      if(event.enabled!==undefined){
+        applyMusicControl(event.enabled);
+      }
     }
     applyingRemote=false;
   }else if(message.type==='voice-offer'){
@@ -785,7 +790,7 @@ function conectarSala(action){
   });
   socketActual.addEventListener('close',()=>{
     clearTimeout(reloj);conectandoSala=false;
-    networkId=null;currentRoom='';
+    networkId=null;currentRoom='';isRoomHost=false;
     for(const other of remotePlayers.values())scene.remove(other.avatar);
     remotePlayers.clear();
     connectionUI.textContent=salaLista?'Desconectado de la sala.':'Conexión cerrada antes de entrar. Vuelve a intentarlo.';
@@ -1064,6 +1069,12 @@ function updateMusicControl() {
 
 // Toggle de música
 function toggleMusic() {
+  // En modo multijugador, solo el host puede controlar la música
+  if (currentRoom && !isRoomHost) {
+    msg('Solo el anfitrión de la sala puede controlar la música 🎵', 2500);
+    return;
+  }
+  
   musicEnabled = !musicEnabled;
   
   if (musicEnabled) {
@@ -1082,6 +1093,36 @@ function toggleMusic() {
     msg('Música desactivada 🔇', 2000);
     console.log('🔇 Música desactivada');
   }
+  
+  // Sincronizar con otros jugadores si está en una sala
+  if (currentRoom && networkSocket && networkSocket.readyState === WebSocket.OPEN) {
+    networkSocket.send(JSON.stringify({
+      type: 'event',
+      event: { action: 'music-control', enabled: musicEnabled }
+    }));
+  }
+}
+
+// Función para aplicar control de música sincronizado desde el host
+function applyMusicControl(enabled) {
+  musicEnabled = enabled;
+  
+  if (enabled) {
+    if (!musicElement.src || musicElement.paused) {
+      playSong(currentSongIndex);
+    } else {
+      musicElement.play();
+    }
+    msg('El anfitrión activó la música 🎄', 2000);
+    console.log('🎄 Música sincronizada: activada');
+  } else {
+    musicElement.pause();
+    updateMusicControl();
+    msg('El anfitrión desactivó la música 🔇', 2000);
+    console.log('🔇 Música sincronizada: desactivada');
+  }
+  
+  updateMusicControl();
 }
 
 // Click en el control

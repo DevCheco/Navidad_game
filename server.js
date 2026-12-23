@@ -120,7 +120,7 @@ function handleJoin(socket, message) {
   let room;
   if (action === 'create') {
     code = createRoomCode();
-    room = { code, players: new Map(), game: { mission: 0, doors: {}, items: new Map() } };
+    room = { code, players: new Map(), hostId: null, game: { mission: 0, doors: {}, items: new Map() } };
     rooms.set(code, room);
   } else if (action === 'join') {
     room = rooms.get(code);
@@ -156,10 +156,17 @@ function handleJoin(socket, message) {
   socket.player = player;
   socket.room = room;
   room.players.set(id, player);
+  
+  // Asignar host al primer jugador de la sala
+  if (!room.hostId) {
+    room.hostId = id;
+  }
+  
   send(socket, {
     type: 'joined',
     id,
     room: code,
+    isHost: room.hostId === id,
     spawn: player.state,
     players: [...room.players.values()].map(({ id: playerId, socket, ...rest }) => ({ id: playerId, ...rest })),
     game: { mission: room.game.mission, doors: room.game.doors, items: [...room.game.items.values()] }
@@ -194,6 +201,13 @@ function handleEvent(socket, event) {
     room.game.items.delete(event.id);
   } else if (event.action === 'emote' && validEmotes.has(event.emote)) {
     event.playerId = socket.player.id;
+  } else if (event.action === 'music-control' && socket.player.id === room.hostId) {
+    // Solo el host puede controlar la música
+    if (typeof event.enabled === 'boolean') {
+      event.playerId = socket.player.id;
+    } else {
+      return; // Datos inválidos, ignorar silenciosamente
+    }
   } else {
     rejectEvent(socket, 'No se pudo sincronizar el cambio de juego.');
     return;
