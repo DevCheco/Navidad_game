@@ -301,13 +301,25 @@ const hogar=new T.Mesh(new T.BoxGeometry(2.4,1.4,0.5),mat(0x1a1410,{roughness:.9
 hogar.position.set(0,0.7,-0.1);
 chimenea.add(hogar);
 
-// Troncos de leña en la base
+// Troncos de leña en la base (ardiendo)
 const logMat=mat(0x4a2f1a,{roughness:.85});
-for(let i=0;i<3;i++){
-  const log=new T.Mesh(new T.CylinderGeometry(0.08,0.08,1.2,8),logMat);
+const burntLogMat=mat(0x1a0f08,{roughness:.95}); // Madera quemada
+for(let i=0;i<4;i++){
+  const log=new T.Mesh(new T.CylinderGeometry(0.1,0.1,1.4,8),i===1||i===2?burntLogMat:logMat);
   log.rotation.z=Math.PI/2;
-  log.position.set(-0.4+i*0.4,0.15,-0.15+i*0.05);
+  log.position.set(-0.6+i*0.4,0.12+i*0.06,-0.2+Math.sin(i)*0.1);
+  log.rotation.y=i*0.3;
   chimenea.add(log);
+}
+
+// Brasas rojas debajo de los troncos
+for(let i=0;i<8;i++){
+  const brasa=new T.Mesh(
+    new T.BoxGeometry(0.15,0.08,0.15),
+    new T.MeshBasicMaterial({color:0xff2200,emissive:0xff2200,emissiveIntensity:0.8})
+  );
+  brasa.position.set(Math.random()*1.2-0.6,0.05,-0.2+Math.random()*0.2);
+  chimenea.add(brasa);
 }
 
 // Marco/moldura izquierda
@@ -325,23 +337,51 @@ const repisa=new T.Mesh(new T.BoxGeometry(3.5,0.2,0.5),mat(0x3d2a1f,{roughness:.
 repisa.position.set(0,2.5,-0.2);
 chimenea.add(repisa);
 
-// Fuego animado intenso dentro del hogar
+// Fuego con forma de llamas (efecto tradicional)
 const fireParticles=[];
-for(let i=0;i<25;i++){
+// Llamas base (naranjas y rojas)
+for(let i=0;i<20;i++){
   const p=new T.Mesh(
-    new T.SphereGeometry(0.12+Math.random()*0.08,8,8),
-    new T.MeshBasicMaterial({color:i%3===0?0xff4400:i%3===1?0xff8800:0xffaa00,transparent:true,opacity:0.9})
+    new T.ConeGeometry(0.1+Math.random()*0.08,0.3+Math.random()*0.25,6),
+    new T.MeshBasicMaterial({
+      color:i%2===0?0xff4400:0xff1100,
+      transparent:true,
+      opacity:0.85,
+      emissive:i%2===0?0xff4400:0xff1100,
+      emissiveIntensity:0.6
+    })
   );
-  p.position.set(Math.random()*2-1,0.2+Math.random()*0.6,-0.15);
+  p.position.set(Math.random()*1.2-0.6,0.25+Math.random()*0.15,-0.2+Math.random()*0.15);
   p.userData.fireOffset=Math.random()*Math.PI*2;
-  p.userData.fireSpeed=0.8+Math.random()*1.5;
+  p.userData.fireSpeed=1+Math.random()*1.5;
+  p.userData.baseY=p.position.y;
   chimenea.add(p);
   fireParticles.push(p);
 }
 
-// Resplandor del fuego (luz cálida)
-const fireGlow=new T.PointLight(0xff6600,1.5,8);
-fireGlow.position.set(0,0.6,-0.1);
+// Llamas superiores (amarillas y naranjas, más altas)
+for(let i=0;i<15;i++){
+  const p=new T.Mesh(
+    new T.ConeGeometry(0.08+Math.random()*0.06,0.35+Math.random()*0.3,6),
+    new T.MeshBasicMaterial({
+      color:i%3===0?0xffaa00:i%3===1?0xff8800:0xff6600,
+      transparent:true,
+      opacity:0.75,
+      emissive:0xff8800,
+      emissiveIntensity:0.5
+    })
+  );
+  p.position.set(Math.random()*1-0.5,0.4+Math.random()*0.2,-0.2+Math.random()*0.1);
+  p.userData.fireOffset=Math.random()*Math.PI*2;
+  p.userData.fireSpeed=1.2+Math.random()*1.8;
+  p.userData.baseY=p.position.y;
+  chimenea.add(p);
+  fireParticles.push(p);
+}
+
+// Resplandor del fuego (luz cálida y parpadeante)
+const fireGlow=new T.PointLight(0xff5500,2,10);
+fireGlow.position.set(0,0.5,-0.1);
 chimenea.add(fireGlow);
 
 // SOFÁ mirando hacia el TV (interactivo con 3 asientos)
@@ -1322,10 +1362,17 @@ function loop(){
   items.forEach(o=>{if(o.userData.t==='luz')o.material.opacity=lucesOn?.55+.45*Math.sin(t*3+o.userData.ph):.15;});
   snow.forEach(s=>{s.position.y-=s.userData.v*dt;if(s.position.y<1.3)s.position.y=3.9;});
   
-  // Animar fuego de chimenea
+  // Animar fuego de chimenea (llamas realistas)
   fireParticles.forEach(p=>{
-    p.position.y=0.3+Math.abs(Math.sin(t*p.userData.fireSpeed+p.userData.fireOffset))*0.5;
-    p.material.opacity=0.5+Math.abs(Math.sin(t*p.userData.fireSpeed*2))*0.4;
+    // Movimiento vertical oscilante (llamas suben y bajan)
+    p.position.y=p.userData.baseY+Math.abs(Math.sin(t*p.userData.fireSpeed+p.userData.fireOffset))*0.4;
+    // Opacidad parpadeante
+    p.material.opacity=0.6+Math.abs(Math.sin(t*p.userData.fireSpeed*2.5))*0.3;
+    // Rotación de las llamas
+    p.rotation.z=Math.sin(t*p.userData.fireSpeed*0.8+p.userData.fireOffset)*0.15;
+    // Escala pulsante
+    const scale=0.9+Math.abs(Math.sin(t*p.userData.fireSpeed*1.5))*0.2;
+    p.scale.set(scale,scale,scale);
   });
   
   ren.render(scene,cam);requestAnimationFrame(loop);
