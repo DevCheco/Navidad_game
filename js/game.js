@@ -1231,18 +1231,38 @@ function mostrarMenuPeliculas(){
   
   // Mostrar menú
   menu.style.display='block';
+  
+  // Click fuera del contenido para cerrar
+  setTimeout(()=>{
+    const clickOutsideHandler=(e)=>{
+      if(e.target.id==='tvMenu'){
+        cerrarMenuPeliculas();
+        menu.removeEventListener('click',clickOutsideHandler);
+      }
+    };
+    menu.addEventListener('click',clickOutsideHandler);
+  },100);
+  
   console.log('📺 Menú de películas mostrado');
 }
 
-// Cerrar menú
-document.addEventListener('DOMContentLoaded',()=>{
+// Cerrar menú de películas
+function cerrarMenuPeliculas(){
+  const menu=document.getElementById('tvMenu');
+  if(menu){
+    menu.style.display='none';
+    console.log('📺 Menú de películas cerrado');
+  }
+}
+
+// Configurar botón de cerrar cuando el DOM esté listo
+setTimeout(()=>{
   const closeBtn=document.getElementById('closeTvMenu');
   if(closeBtn){
-    closeBtn.addEventListener('click',()=>{
-      document.getElementById('tvMenu').style.display='none';
-    });
+    closeBtn.addEventListener('click',cerrarMenuPeliculas);
+    console.log('✅ Botón de cerrar menú configurado');
   }
-});
+},100);
 
 // Eventos de debugging para el video
 tvVideo.addEventListener('loadedmetadata', () => {
@@ -2014,7 +2034,20 @@ document.addEventListener('keydown',e=>{
   if(!e.repeat&&EMOTE_KEYS[e.code])lanzarEmote(EMOTE_KEYS[e.code]);
   const n=parseInt(e.key);if(n>=1&&n<=TOOLS.length){sel=n-1;marcar();}
   if(e.code==='KeyE'&&!e.repeat)interactuar();
-  if(e.code==='Escape'&&playing&&!locked){playing=false;ov.style.display='flex';emotePanel.style.display='none';}
+  if(e.code==='Escape'){
+    // Cerrar menú de películas si está abierto
+    const tvMenu=document.getElementById('tvMenu');
+    if(tvMenu&&tvMenu.style.display==='block'){
+      cerrarMenuPeliculas();
+      return;
+    }
+    // Si no, pausar el juego
+    if(playing&&!locked){
+      playing=false;
+      ov.style.display='flex';
+      emotePanel.style.display='none';
+    }
+  }
   if(e.code==='KeyL'){lucesOn=!lucesOn;msg(lucesOn?'Luces encendidas':'Luces apagadas');}
   if(e.code==='KeyT'&&!e.repeat){
     if(!currentRoom){msg('Únete a una sala para usar el chat de voz',2500);return;}
