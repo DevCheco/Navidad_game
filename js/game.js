@@ -355,22 +355,22 @@ sofa.userData.label='sofá';
 addFurnitureSolid(-10,4,1.75,0.6,0.75);
 interactables.push(sofa);
 
-// TELEVISOR en mueble (interactivo)
-const tvStand=furniture(10.5,2,2.5,0.5,0.8,0x2f2a26);
+// TELEVISOR en mueble (interactivo) - Cocina contra pared este
+const tvStand=furniture(13,8,0.6,0.5,1.2,0x2f2a26);
 const tv=new T.Group();
-tv.position.set(10.5,0.8,2);
+tv.position.set(13.4,1,8);
 scene.add(tv);
 
 // Pantalla del TV
 const tvScreen=new T.Mesh(
-  new T.BoxGeometry(0.08,1.2,2),
+  new T.BoxGeometry(0.08,0.8,1.2),
   new T.MeshBasicMaterial({color:0x0a0a0a})
 );
 tv.add(tvScreen);
 
 // Contenido de TV (apagado por defecto)
 const tvContent=new T.Mesh(
-  new T.PlaneGeometry(1.9,1.1),
+  new T.PlaneGeometry(1.1,0.7),
   new T.MeshBasicMaterial({color:0x2a5a8a,visible:false})
 );
 tvContent.position.set(-0.05,0,0);
@@ -384,16 +384,16 @@ tv.userData.screen=tvContent;
 interactables.push(tv);
 
 // MESA DE COMEDOR con sillas en la cocina
-const mesa=furniture(8,8,2,0.8,1.5,0x5a4a3c);
+const mesa=furniture(7,8,1.6,0.75,1.2,0x5a4a3c);
 mesa.userData.kind='table';
 mesa.userData.label='mesa';
 
 // Sillas alrededor de la mesa (interactivas)
 const chairPositions=[
-  {x:8,z:6.5,rot:0},      // Norte
-  {x:8,z:9.5,rot:Math.PI}, // Sur
-  {x:6.5,z:8,rot:Math.PI/2},  // Oeste
-  {x:9.5,z:8,rot:-Math.PI/2}  // Este
+  {x:7,z:6.8,rot:0},           // Norte
+  {x:7,z:9.2,rot:Math.PI},     // Sur
+  {x:5.8,z:8,rot:Math.PI/2},   // Oeste
+  {x:8.2,z:8,rot:-Math.PI/2}   // Este
 ];
 
 chairPositions.forEach((pos,idx)=>{
@@ -403,27 +403,28 @@ chairPositions.forEach((pos,idx)=>{
   scene.add(silla);
   
   // Asiento
-  const seat=new T.Mesh(new T.BoxGeometry(0.5,0.08,0.5),mat(0x5a4a3c,{roughness:.7}));
-  seat.position.y=0.5;
+  const seat=new T.Mesh(new T.BoxGeometry(0.45,0.08,0.45),mat(0x5a4a3c,{roughness:.7}));
+  seat.position.y=0.45;
   silla.add(seat);
   
   // Patas
-  for(let px of [-0.2,0.2]){
-    for(let pz of [-0.2,0.2]){
-      const leg=new T.Mesh(new T.BoxGeometry(0.08,0.5,0.08),mat(0x3d2f24,{roughness:.8}));
-      leg.position.set(px,0.25,pz);
+  for(let px of [-0.18,0.18]){
+    for(let pz of [-0.18,0.18]){
+      const leg=new T.Mesh(new T.BoxGeometry(0.06,0.45,0.06),mat(0x3d2f24,{roughness:.8}));
+      leg.position.set(px,0.225,pz);
       silla.add(leg);
     }
   }
   
   // Respaldo
-  const back=new T.Mesh(new T.BoxGeometry(0.5,0.6,0.08),mat(0x5a4a3c,{roughness:.7}));
-  back.position.set(0,0.85,-0.21);
+  const back=new T.Mesh(new T.BoxGeometry(0.45,0.5,0.06),mat(0x5a4a3c,{roughness:.7}));
+  back.position.set(0,0.75,-0.195);
   silla.add(back);
   
   silla.userData.kind='seat';
   silla.userData.label='silla '+(idx+1);
-  addFurnitureSolid(pos.x,pos.z,0.25,0.25,0.5);
+  silla.userData.seatPos={x:pos.x,z:pos.z};
+  addFurnitureSolid(pos.x,pos.z,0.23,0.23,0.45);
   interactables.push(silla);
 });
 
@@ -936,6 +937,8 @@ const aim={x:0,y:0};
 const alturaJugador=1.78;
 let velocidadVertical=0, enSuelo=true, sueloJugador=0;
 let corriendo=false; // Estado de correr (toggle con Shift)
+let sentado=false; // Estado de sentado
+let seatObject=null; // Referencia al objeto en el que está sentado
 const ov=document.getElementById('ov');
 const hint=document.getElementById('hint');
 function modoCursor(){if(!playing||locked)return;ov.style.display='none';msg('Modo cursor: mueve el mouse para apuntar; Q/R gira la vista.',4500);}
@@ -1068,8 +1071,22 @@ function interactuar(){
   
   // Interacción con asientos (sofá y sillas)
   if(o.userData.kind==='seat'){
-    msg('Te sentaste en '+o.userData.label+' 🪑');
-    // TODO: Implementar animación de sentarse
+    if(sentado){
+      // Levantarse
+      sentado=false;
+      seatObject=null;
+      msg('Te levantaste');
+    }else{
+      // Sentarse
+      sentado=true;
+      seatObject=o;
+      // Mover jugador a la posición del asiento
+      if(o.userData.seatPos){
+        jugador.x=o.userData.seatPos.x;
+        jugador.z=o.userData.seatPos.z;
+      }
+      msg('Te sentaste en '+o.userData.label+' 🪑 (Presiona E para levantarte)');
+    }
     return;
   }
   
@@ -1126,13 +1143,19 @@ function actualizarPista(){
   if(o.userData.kind==='door'){
     hint.textContent='E · '+(o.userData.open?'Cerrar ':'Abrir ')+o.userData.label;
   }else if(o.userData.kind==='seat'){
-    hint.textContent='E · Sentarse en '+o.userData.label;
+    if(sentado && o===seatObject){
+      hint.textContent='E · Levantarse';
+    }else if(!sentado){
+      hint.textContent='E · Sentarse en '+o.userData.label;
+    }else{
+      hint.textContent=''; // Ya estás sentado en otro lugar
+    }
   }else if(o.userData.kind==='tv'){
     hint.textContent='E · '+(o.userData.on?'Apagar':'Encender')+' '+o.userData.label;
   }else{
     hint.textContent=o.userData.prompt;
   }
-  hint.style.opacity=1;
+  hint.style.opacity=hint.textContent?1:0;
 }
 document.addEventListener('mousedown',e=>{
   if(!playing)return;
@@ -1166,14 +1189,16 @@ let netAccumulator=0;
 function loop(){
   const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   if(playing){
-    const v=(corriendo?4:2.4)*dt;
-    if(!locked){if(keys.KeyQ)yaw+=1.8*dt;if(keys.KeyR)yaw-=1.8*dt;}
-    const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
-    const m=Math.hypot(f,s)||1,dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*v/m,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*v/m;
-    const nx=jugador.x+dx,nz=jugador.z+dz;
-    const pies=jugador.y;
-    if(!bloqueado(nx,jugador.z,pies))jugador.x=nx;
-    if(!bloqueado(jugador.x,nz,pies))jugador.z=nz;
+    // Si está sentado, no puede moverse
+    if(!sentado){
+      const v=(corriendo?4:2.4)*dt;
+      if(!locked){if(keys.KeyQ)yaw+=1.8*dt;if(keys.KeyR)yaw-=1.8*dt;}
+      const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+      const m=Math.hypot(f,s)||1,dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*v/m,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*v/m;
+      const nx=jugador.x+dx,nz=jugador.z+dz;
+      const pies=jugador.y;
+      if(!bloqueado(nx,jugador.z,pies))jugador.x=nx;
+      if(!bloqueado(jugador.x,nz,pies))jugador.z=nz;
     const piesAntes=jugador.y;
     const soporte=superficieBajo(jugador.x,jugador.z);
     if(enSuelo){
@@ -1189,6 +1214,15 @@ function loop(){
         sueloJugador=0;jugador.y=0;velocidadVertical=0;enSuelo=true;
       }else jugador.y=piesDespues;
     }
+    } // Cierre del if(!sentado)
+    
+    // Cuando está sentado, mantener altura baja y no permitir movimiento
+    if(sentado){
+      jugador.y=0.45; // Altura sentado (45cm sobre el suelo)
+      enSuelo=true;
+      velocidadVertical=0;
+    }
+    
     actualizarPista();
     netAccumulator+=dt;
     if(netAccumulator>=.066){
