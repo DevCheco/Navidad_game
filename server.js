@@ -1,10 +1,12 @@
 const http = require('node:http');
+const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 const { WebSocketServer } = require('ws');
 
 const PORT = Number(process.env.PORT) || 3000;
 const GAME_FILE = path.join(__dirname, 'arbol-de-navidad-3d.html');
+const VIDEOS_DIR = path.join(__dirname, 'videos');
 const STATIC_FILES = {
   '/': { file: GAME_FILE, type: 'text/html; charset=utf-8' },
   '/arbol-de-navidad-3d.html': { file: GAME_FILE, type: 'text/html; charset=utf-8' },
@@ -227,6 +229,48 @@ const server = http.createServer((request, response) => {
     response.end(JSON.stringify({ status: 'ok', rooms: rooms.size }));
     return;
   }
+
+  // Manejar videos con soporte de streaming (Range requests)
+  if (pathname.startsWith('/videos/') && pathname.endsWith('.mp4')) {
+    const videoFile = path.join(VIDEOS_DIR, path.basename(pathname));
+    fs.stat(videoFile, (err, stats) => {
+      if (err) {
+        console.error(`Video no encontrado: ${videoFile}`, err.message);
+        response.writeHead(404);
+        response.end('Video not found');
+        return;
+      }
+
+      const range = request.headers.range;
+      if (!range) {
+        // Sin range, enviar todo el archivo
+        response.writeHead(200, {
+          'Content-Type': 'video/mp4',
+          'Content-Length': stats.size,
+          'Accept-Ranges': 'bytes'
+        });
+        fs.createReadStream(videoFile).pipe(response);
+        return;
+      }
+
+      // Con range, enviar solo la parte solicitada (streaming)
+      const parts = range.replace(/bytes=/, '').split('-');
+      const start = parseInt(parts[0], 10);
+      const end = parts[1] ? parseInt(parts[1], 10) : stats.size - 1;
+      const chunksize = (end - start) + 1;
+
+      response.writeHead(206, {
+        'Content-Range': `bytes ${start}-${end}/${stats.size}`,
+        'Accept-Ranges': 'bytes',
+        'Content-Length': chunksize,
+        'Content-Type': 'video/mp4'
+      });
+
+      fs.createReadStream(videoFile, { start, end }).pipe(response);
+    });
+    return;
+  }
+
   const asset = STATIC_FILES[pathname];
   if (!asset) {
     response.writeHead(404);

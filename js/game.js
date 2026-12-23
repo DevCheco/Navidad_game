@@ -1100,16 +1100,41 @@ tv.add(tvScreen);
 
 // Crear elemento de video para el TV
 const tvVideo=document.createElement('video');
-tvVideo.src='/canciones/navidad_sin_ti.mp4'; // Video de muestra
-tvVideo.crossOrigin='anonymous';
+// Usar video local del servidor
+tvVideo.src='/videos/navidad_sin_ti.mp4'; // Tu video local
 tvVideo.loop=true;
-tvVideo.muted=true; // Silenciado para que autoplay funcione
+tvVideo.muted=false; // Con sonido
 tvVideo.playsInline=true;
+tvVideo.preload='auto';
+
+// Agregar video al DOM (oculto)
+tvVideo.style.display='none';
+tvVideo.id='tvVideoElement';
+document.body.appendChild(tvVideo);
+
+console.log('📺 Video del TV configurado:', tvVideo.src);
+
+// Eventos de debugging para el video
+tvVideo.addEventListener('loadedmetadata', () => {
+  console.log('✅ Video metadata cargada. Duración:', tvVideo.duration, 'segundos');
+});
+tvVideo.addEventListener('canplay', () => {
+  console.log('✅ Video listo para reproducir');
+});
+tvVideo.addEventListener('error', (e) => {
+  console.error('❌ Error al cargar video:', e);
+  console.error('Video src:', tvVideo.src);
+  console.error('Error code:', tvVideo.error ? tvVideo.error.code : 'unknown');
+});
+tvVideo.addEventListener('loadstart', () => {
+  console.log('⏳ Iniciando carga del video...');
+});
 
 // Crear textura de video
 const tvVideoTexture=new T.VideoTexture(tvVideo);
 tvVideoTexture.minFilter=T.LinearFilter;
 tvVideoTexture.magFilter=T.LinearFilter;
+tvVideoTexture.format=T.RGBFormat;
 
 // Contenido de TV con video
 const tvContent=new T.Mesh(
@@ -1869,10 +1894,19 @@ function interactuar(){
     
     // Reproducir o pausar el video
     if(o.userData.on){
-      o.userData.video.play().catch(err=>console.log('Video autoplay bloqueado:',err));
-      msg('Televisor encendido 📺 (Reproduciendo video)');
+      console.log('📺 Intentando reproducir video...');
+      o.userData.video.play()
+        .then(()=>{
+          console.log('✅ Video reproduciéndose');
+          msg('Televisor encendido 📺 (Reproduciendo video)');
+        })
+        .catch(err=>{
+          console.error('❌ Error al reproducir video:', err);
+          msg('Televisor encendido 📺 (Video cargando...)');
+        });
     }else{
       o.userData.video.pause();
+      console.log('⏸️ Video pausado');
       msg('Televisor apagado');
     }
     return;
