@@ -2019,7 +2019,23 @@ function loop(){
     // Si está sentado, no puede moverse
     if(!sentado){
       const v=(corriendo?4:2.4)*dt;
-      if(!locked){if(keys.KeyQ)yaw+=1.8*dt;if(keys.KeyR)yaw-=1.8*dt;}
+      // Q/R para girar vista (funciona siempre)
+      if(keys.KeyQ){
+        yaw+=1.8*dt;
+        if(!window.qPressed){
+          console.log('🔄 Girando vista a la IZQUIERDA con Q');
+          window.qPressed=true;
+          setTimeout(()=>window.qPressed=false,500);
+        }
+      }
+      if(keys.KeyR){
+        yaw-=1.8*dt;
+        if(!window.rPressed){
+          console.log('🔄 Girando vista a la DERECHA con R');
+          window.rPressed=true;
+          setTimeout(()=>window.rPressed=false,500);
+        }
+      }
       const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
       const m=Math.hypot(f,s)||1,dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*v/m,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*v/m;
       const nx=jugador.x+dx,nz=jugador.z+dz;
