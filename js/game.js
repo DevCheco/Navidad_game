@@ -70,7 +70,94 @@ function createBrickTexture(){
 const brickTexture=createBrickTexture();
 const wallM=new T.MeshStandardMaterial({map:brickTexture,roughness:.95});
 const trim=mat(0x343b43,{metalness:.45,roughness:.45}),doorM=mat(0x806044,{roughness:.65});
-const floor=new T.Mesh(new T.PlaneGeometry(28,24),mat(0x9b958b,{roughness:.72}));floor.rotation.x=-Math.PI/2;scene.add(floor);floorTargets.push(floor);
+
+// Crear textura procedural de madera laminada
+function createWoodFloorTexture(){
+  const canvas=document.createElement('canvas');
+  canvas.width=1024;
+  canvas.height=1024;
+  const ctx=canvas.getContext('2d');
+  
+  // Colores de madera (tonos cálidos variados)
+  const woodColors=['#b8956a','#c4a86f','#d4b896','#a88f68','#9d7e57','#c9a97a'];
+  
+  const plankWidth=180;
+  const plankHeight=800;
+  const gap=3;
+  
+  // Dibujar tablones en patrón diagonal/escalonado
+  for(let row=0;row<8;row++){
+    const offsetY=row*(plankHeight/4);
+    for(let col=0;col<7;col++){
+      const x=col*(plankWidth+gap)-plankWidth;
+      const y=offsetY-plankHeight;
+      
+      // Color base del tablón
+      const woodColor=woodColors[(row*7+col)%woodColors.length];
+      ctx.fillStyle=woodColor;
+      ctx.fillRect(x,y,plankWidth,plankHeight);
+      
+      // Vetas de madera (líneas verticales onduladas)
+      ctx.strokeStyle='rgba(80,60,40,0.15)';
+      ctx.lineWidth=1;
+      for(let v=0;v<15;v++){
+        ctx.beginPath();
+        const startX=x+Math.random()*plankWidth;
+        ctx.moveTo(startX,y);
+        for(let py=y;py<y+plankHeight;py+=10){
+          ctx.lineTo(startX+Math.sin(py*0.02)*3+Math.random()*2-1,py);
+        }
+        ctx.stroke();
+      }
+      
+      // Vetas más gruesas ocasionales
+      if(Math.random()>0.6){
+        ctx.strokeStyle='rgba(70,50,30,0.25)';
+        ctx.lineWidth=2;
+        ctx.beginPath();
+        const veinX=x+Math.random()*plankWidth;
+        ctx.moveTo(veinX,y);
+        for(let py=y;py<y+plankHeight;py+=15){
+          ctx.lineTo(veinX+Math.sin(py*0.015)*8,py);
+        }
+        ctx.stroke();
+      }
+      
+      // Variaciones de tono (manchas)
+      for(let s=0;s<12;s++){
+        const alpha=Math.random()*0.08+0.02;
+        ctx.fillStyle=Math.random()>0.5?`rgba(0,0,0,${alpha})`:`rgba(255,220,180,${alpha})`;
+        ctx.fillRect(
+          x+Math.random()*plankWidth,
+          y+Math.random()*plankHeight,
+          Math.random()*40+20,
+          Math.random()*60+30
+        );
+      }
+      
+      // Bordes oscuros del tablón
+      ctx.fillStyle='rgba(0,0,0,0.3)';
+      ctx.fillRect(x,y,plankWidth,gap); // Borde superior
+      ctx.fillRect(x,y+plankHeight-gap,plankWidth,gap); // Borde inferior
+      ctx.fillRect(x,y,gap,plankHeight); // Borde izquierdo
+      ctx.fillRect(x+plankWidth-gap,y,gap,plankHeight); // Borde derecho
+      
+      // Reflejo sutil en el borde superior
+      ctx.fillStyle='rgba(255,255,255,0.08)';
+      ctx.fillRect(x,y,plankWidth,2);
+    }
+  }
+  
+  const texture=new T.CanvasTexture(canvas);
+  texture.wrapS=T.RepeatWrapping;
+  texture.wrapT=T.RepeatWrapping;
+  texture.repeat.set(3,3);
+  texture.rotation=Math.PI/8; // Ligera rotación diagonal
+  return texture;
+}
+
+const woodFloorTexture=createWoodFloorTexture();
+const floor=new T.Mesh(new T.PlaneGeometry(28,24),new T.MeshStandardMaterial({map:woodFloorTexture,roughness:.4}));floor.rotation.x=-Math.PI/2;scene.add(floor);floorTargets.push(floor);
 const patio=new T.Mesh(new T.PlaneGeometry(14,9),mat(0x69716e,{roughness:.9}));patio.rotation.x=-Math.PI/2;patio.position.set(6,.005,16.5);scene.add(patio);floorTargets.push(patio);
 function parcheSuelo(w,d,x,z,color){
   const m=new T.Mesh(new T.PlaneGeometry(w,d),mat(color,{roughness:.8}));m.rotation.x=-Math.PI/2;m.position.set(x,.008,z);scene.add(m);floorTargets.push(m);
