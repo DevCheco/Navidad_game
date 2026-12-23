@@ -329,7 +329,7 @@ chimenea.add(repisa);
 
 // SOFÁ mirando hacia el TV (interactivo con 3 asientos)
 const sofa=new T.Group();
-sofa.position.set(11,0,8); // Más cerca del TV
+sofa.position.set(10,0,8); // Distancia cómoda del TV
 sofa.rotation.y=Math.PI/2; // Rotado para mirar hacia el este (TV)
 scene.add(sofa);
 
@@ -354,11 +354,11 @@ for(let i=-1;i<=1;i++){
 sofa.userData.kind='seat';
 sofa.userData.label='sofá';
 sofa.userData.seatPositions=[
-  {x:11,z:7.4}, // Asiento izquierdo
-  {x:11,z:8},   // Asiento centro
-  {x:11,z:8.6}  // Asiento derecho
+  {x:10,z:7.4}, // Asiento izquierdo
+  {x:10,z:8},   // Asiento centro
+  {x:10,z:8.6}  // Asiento derecho
 ];
-addFurnitureSolid(11,8,1.75,0.6,0.5);
+addFurnitureSolid(10,8,1.75,0.6,0.5);
 interactables.push(sofa);
 
 // TELEVISOR en mueble (interactivo) - Cocina contra pared este
