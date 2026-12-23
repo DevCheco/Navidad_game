@@ -34,8 +34,8 @@ function addFurnitureSolid(x,z,halfX,halfZ,top){furnitureSolids.push({minX:x-hal
 // Sistema mejorado de construcción de paredes sin juntas visibles
 const WALL_THICKNESS=0.18;
 const WALL_HEIGHT=5.2;
-const DOOR_HEIGHT=2.4; // Altura estándar de puerta
-const DOOR_FRAME_HEIGHT=2.55;
+const DOOR_HEIGHT=2.1; // Altura realista de puerta residencial
+const DOOR_FRAME_HEIGHT=2.2; // Marco ligeramente más alto que la puerta
 
 function createWall(x1,z1,x2,z2,openings=[]){
   const isHorizontal=Math.abs(z2-z1)<0.01;
@@ -114,11 +114,20 @@ function makeDoor(id,label,x,z,axis,width=1.8){
     knob.position.set(doorWidth-0.15,1.05,0.1);
     pivot.add(knob);
     
-    // Panel superior del mismo color que la puerta (marrón)
+    // Marco horizontal superior (dintel decorativo) - gris oscuro
+    const frameH=0.15; // Altura del marco
+    const doorFrame=new T.Mesh(
+      new T.BoxGeometry(doorWidth+0.1,frameH,WALL_THICKNESS),
+      trim  // Material gris oscuro decorativo
+    );
+    doorFrame.position.set(x,DOOR_HEIGHT+frameH/2,z);
+    scene.add(doorFrame);
+    
+    // Panel de pared desde el marco hasta el techo
     const upperH=WALL_HEIGHT-DOOR_FRAME_HEIGHT;
     const upperPanel=new T.Mesh(
       new T.BoxGeometry(doorWidth,upperH,WALL_THICKNESS),
-      doorM  // Usar color de puerta en lugar de wallM
+      wallM  // Color de pared normal
     );
     upperPanel.position.set(x,DOOR_FRAME_HEIGHT+upperH/2,z);
     scene.add(upperPanel);
@@ -147,11 +156,20 @@ function makeDoor(id,label,x,z,axis,width=1.8){
     knob.position.set(0.1,1.05,doorWidth-0.15);
     pivot.add(knob);
     
-    // Panel superior del mismo color que la puerta (marrón)
+    // Marco horizontal superior (dintel decorativo) - gris oscuro
+    const frameH=0.15; // Altura del marco
+    const doorFrame=new T.Mesh(
+      new T.BoxGeometry(WALL_THICKNESS,frameH,doorWidth+0.1),
+      trim  // Material gris oscuro decorativo
+    );
+    doorFrame.position.set(x,DOOR_HEIGHT+frameH/2,z);
+    scene.add(doorFrame);
+    
+    // Panel de pared desde el marco hasta el techo
     const upperH=WALL_HEIGHT-DOOR_FRAME_HEIGHT;
     const upperPanel=new T.Mesh(
       new T.BoxGeometry(WALL_THICKNESS,upperH,doorWidth),
-      doorM  // Usar color de puerta en lugar de wallM
+      wallM  // Color de pared normal
     );
     upperPanel.position.set(x,DOOR_FRAME_HEIGHT+upperH/2,z);
     scene.add(upperPanel);
