@@ -1088,12 +1088,12 @@ interactables.push(sofa);
 // TELEVISOR en mueble (interactivo) - Cocina contra pared este
 const tvStand=furniture(13,8,0.6,0.5,1.2,0x2f2a26);
 const tv=new T.Group();
-tv.position.set(13.4,1,8);
+tv.position.set(13.4,1.3,8); // Altura ajustada para TV más grande
 scene.add(tv);
 
-// Pantalla del TV (marco negro)
+// Pantalla del TV (marco negro) - MÁS GRANDE
 const tvScreen=new T.Mesh(
-  new T.BoxGeometry(0.08,0.8,1.2),
+  new T.BoxGeometry(0.12,1.6,2.4), // Duplicado el tamaño (antes: 0.08,0.8,1.2)
   new T.MeshBasicMaterial({color:0x0a0a0a})
 );
 tv.add(tvScreen);
@@ -1136,9 +1136,9 @@ tvVideoTexture.minFilter=T.LinearFilter;
 tvVideoTexture.magFilter=T.LinearFilter;
 tvVideoTexture.format=T.RGBAFormat; // Cambiado a RGBA para mejor compatibilidad
 
-// Contenido de TV con video
+// Contenido de TV con video - MÁS GRANDE
 const tvContent=new T.Mesh(
-  new T.PlaneGeometry(1.1,0.7),
+  new T.PlaneGeometry(2.2,1.4), // Duplicado el tamaño (antes: 1.1,0.7)
   new T.MeshBasicMaterial({
     map:tvVideoTexture,
     visible:false,
@@ -1146,7 +1146,7 @@ const tvContent=new T.Mesh(
     transparent:false
   })
 );
-tvContent.position.set(-0.05,0,0);
+tvContent.position.set(-0.07,0,0); // Ajustado para el nuevo tamaño
 tvContent.rotation.y=-Math.PI/2;
 tv.add(tvContent);
 
