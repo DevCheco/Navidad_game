@@ -1999,9 +1999,6 @@ function interactuar(){
     msg('🪞 Mirándote en el espejo (Presiona F para salir de la vista)');
     return;
   }
-    }
-    return;
-  }
   
   // Interacciones de encargos existentes
   const id=o.userData.id;
