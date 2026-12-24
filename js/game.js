@@ -1820,6 +1820,14 @@ function leerOpcionesJugador(){
   playerOptions.shoeStyle=valor('shoeStyle');
   playerOptions.glasses=valor('glasses');
   playerOptions.scarf=valor('scarf');
+  
+  console.log('🔄 Opciones actualizadas:',{
+    gender:playerOptions.gender,
+    hat:playerOptions.hat,
+    shirtStyle:playerOptions.shirtStyle,
+    pantsStyle:playerOptions.pantsStyle
+  });
+  
   scene.remove(avatar);avatar=crearAvatar(playerOptions);scene.add(avatar);avatar.visible=viewMode==='third';
   
   // Actualizar previsualización
