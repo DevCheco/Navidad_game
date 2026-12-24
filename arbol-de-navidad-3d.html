@@ -55,6 +55,12 @@
       <b>8</b> elegir regalo, apunta a una superficie cerca del árbol y haz clic · <b>1–8</b> objetos · <b>L</b> luces · <b>M</b> música · <b>T</b> chat de voz · <b>Enter</b> chat · <b>Esc</b> pausa
     </p>
     <div id="lobby">
+      <!-- Previsualización 3D del personaje -->
+      <div id="avatarPreview">
+        <canvas id="previewCanvas"></canvas>
+        <div class="preview-label">Tu personaje</div>
+      </div>
+      
       <label>Nombre <input id="playerName" maxlength="18" value="Jugador"></label>
       <label>Personaje
         <select id="avatarGender">
@@ -113,6 +119,8 @@
       <button id="createRoom">Crear sala</button>
       <button id="joinRoom" class="secondary">Unirse</button>
       <button id="offlineStart" class="secondary">Continuar / practicar</button>
+      <button id="resumeGame" class="secondary" style="display:none;">Reanudar juego</button>
+      <button id="leaveRoom" class="secondary" style="display:none;">Salir de la sala</button>
       <div id="connection" role="status">Crea una sala para jugar en línea con otras personas.</div>
     </div>
   </div>

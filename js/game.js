@@ -1621,6 +1621,87 @@ function mostrarEmote(personaje,type,startedAt=clock.elapsedTime){
 }
 let jugador=new T.Vector3(-7,0,10.5);
 let avatar=crearAvatar(playerOptions);scene.add(avatar);avatar.visible=false;avatar.userData.sentado=false;
+
+// ============================================
+// SISTEMA DE PREVISUALIZACIÓN DE AVATAR
+// ============================================
+const previewCanvas=document.getElementById('previewCanvas');
+const previewScene=new T.Scene();
+previewScene.background=new T.Color(0x1a2a40);
+
+const previewCam=new T.PerspectiveCamera(45,200/240,0.1,10);
+previewCam.position.set(0,1.6,3);
+previewCam.lookAt(0,1.3,0);
+
+const previewRenderer=new T.WebGLRenderer({canvas:previewCanvas,antialias:true,alpha:false});
+previewRenderer.setSize(200,240);
+previewRenderer.setPixelRatio(Math.min(devicePixelRatio,2));
+
+// Iluminación para la previsualización
+const previewLight1=new T.DirectionalLight(0xffffff,0.8);
+previewLight1.position.set(2,3,3);
+previewScene.add(previewLight1);
+
+const previewLight2=new T.DirectionalLight(0xffeedd,0.4);
+previewLight2.position.set(-2,2,2);
+previewScene.add(previewLight2);
+
+const previewAmbient=new T.AmbientLight(0xffffff,0.5);
+previewScene.add(previewAmbient);
+
+// Avatar de previsualización
+let previewAvatar=crearAvatar(playerOptions);
+previewAvatar.position.set(0,0,0);
+previewScene.add(previewAvatar);
+
+// Variables para rotación con mouse
+let previewRotating=false;
+let previewLastX=0;
+let previewRotation=0;
+
+previewCanvas.addEventListener('mousedown',(e)=>{
+  previewRotating=true;
+  previewLastX=e.clientX;
+});
+
+document.addEventListener('mouseup',()=>{
+  previewRotating=false;
+});
+
+previewCanvas.addEventListener('mousemove',(e)=>{
+  if(previewRotating){
+    const deltaX=e.clientX-previewLastX;
+    previewRotation+=deltaX*0.01;
+    previewLastX=e.clientX;
+  }
+});
+
+// Función para actualizar la previsualización
+function actualizarPreviewAvatar(){
+  previewScene.remove(previewAvatar);
+  previewAvatar=crearAvatar(playerOptions);
+  previewAvatar.position.set(0,0,0);
+  previewScene.add(previewAvatar);
+  console.log('🎨 Preview actualizado');
+}
+
+// Renderizar previsualización en loop
+function renderPreview(){
+  // Rotación automática suave cuando no se está arrastrando
+  if(!previewRotating){
+    previewRotation+=0.005; // Rotación lenta automática
+  }
+  previewAvatar.rotation.y=previewRotation;
+  animarAvatar(previewAvatar,clock.elapsedTime,false);
+  previewRenderer.render(previewScene,previewCam);
+}
+
+console.log('👁️ Sistema de previsualización de avatar inicializado');
+
+// ============================================
+// FIN SISTEMA DE PREVISUALIZACIÓN
+// ============================================
+
 let networkSocket=null,networkId=null,currentRoom='',remotePlayers=new Map(),applyingRemote=false,conectandoSala=false,isRoomHost=false;
 const connectionUI=document.getElementById('connection');
 // Autochequeo de interfaz: detecta caché mezclada (HTML nuevo con JS viejo o al revés)
@@ -1718,6 +1799,9 @@ function leerOpcionesJugador(){
   playerOptions.glasses=valor('glasses');
   playerOptions.scarf=valor('scarf');
   scene.remove(avatar);avatar=crearAvatar(playerOptions);scene.add(avatar);avatar.visible=viewMode==='third';
+  
+  // Actualizar previsualización
+  actualizarPreviewAvatar();
 }
 function enviarRed(message){
   if(networkSocket?.readyState===WebSocket.OPEN)networkSocket.send(JSON.stringify(message));
@@ -1788,6 +1872,14 @@ function manejarMensajeRed(message){
     console.log('🎮 Unido a sala:', currentRoom, '| Soy host:', isRoomHost);
     document.getElementById('roomCode').value=currentRoom;
     connectionUI.textContent='Conectado a la sala '+currentRoom+' · '+message.players.length+' jugador(es)'+(isRoomHost?' · Eres el anfitrión':'');
+    
+    // Ocultar botones de crear/unirse, mostrar botones de reanudar/salir
+    document.getElementById('createRoom').style.display='none';
+    document.getElementById('joinRoom').style.display='none';
+    document.getElementById('offlineStart').style.display='none';
+    document.getElementById('resumeGame').style.display='inline-block';
+    document.getElementById('leaveRoom').style.display='inline-block';
+    
     for(const player of message.players)if(player.id!==networkId)crearRemoto(player);
     for(const door of doors)door.userData.open=!!message.game.doors[door.userData.label];
     for(const item of message.game.items)aplicarItemCompartido(item);
@@ -1956,6 +2048,14 @@ function comenzarPartida(intentarBloqueo=true){
 }
 function entrarSinConexion(){leerOpcionesJugador();comenzarPartida();}
 function conectarSala(action){
+  // PREVENIR DUPLICADOS: Si ya está en una sala, advertir al usuario
+  if(currentRoom&&networkSocket&&networkSocket.readyState===WebSocket.OPEN){
+    connectionUI.textContent='⚠️ Ya estás conectado a la sala '+currentRoom+'. Sal primero para unirte a otra.';
+    msg('Ya estás en una sala. Presiona Esc y cierra sesión antes de reconectar.',4000);
+    console.warn('🚫 Intento de conexión duplicada prevenido');
+    return;
+  }
+  
   if(conectandoSala)return;
   try{leerOpcionesJugador();}catch(error){connectionUI.textContent='No se pudo leer tu personaje: '+error.message;return;}
   if(!location.host){connectionUI.textContent='Abre el juego desde el servidor Node con npm start para conectarte en línea.';return;}
@@ -1998,6 +2098,41 @@ function conectarSala(action){
 document.getElementById('offlineStart').addEventListener('click',entrarSinConexion);
 document.getElementById('createRoom').addEventListener('click',()=>conectarSala('create'));
 document.getElementById('joinRoom').addEventListener('click',()=>conectarSala('join'));
+
+// Botón para reanudar juego
+document.getElementById('resumeGame').addEventListener('click',()=>{
+  playing=true;
+  ov.style.display='none';
+  emotePanel.style.display='flex';
+  try{
+    const request=ren.domElement.requestPointerLock();
+    if(request&&typeof request.catch==='function')request.catch(()=>{});
+  }catch{}
+});
+
+// Botón para salir de la sala
+document.getElementById('leaveRoom').addEventListener('click',()=>{
+  if(networkSocket){
+    networkSocket.close();
+    networkSocket=null;
+  }
+  currentRoom='';
+  networkId=null;
+  isRoomHost=false;
+  for(const other of remotePlayers.values())scene.remove(other.avatar);
+  remotePlayers.clear();
+  
+  // Resetear UI
+  connectionUI.textContent='Desconectado. Puedes crear o unirte a una sala.';
+  document.getElementById('createRoom').style.display='inline-block';
+  document.getElementById('joinRoom').style.display='inline-block';
+  document.getElementById('offlineStart').style.display='inline-block';
+  document.getElementById('resumeGame').style.display='none';
+  document.getElementById('leaveRoom').style.display='none';
+  
+  msg('Desconectado de la sala',2000);
+  console.log('🚪 Desconectado voluntariamente de la sala');
+});
 document.getElementById('playerName').addEventListener('change',leerOpcionesJugador);
 for(const id of ['shirtColor','pantsColor','shoeColor']){const el=document.getElementById(id);if(el)el.addEventListener('input',leerOpcionesJugador);}
 for(const id of ['avatarGender','avatarHat','shirtStyle','pantsStyle','shoeStyle','glasses','scarf']){const el=document.getElementById(id);if(el)el.addEventListener('change',leerOpcionesJugador);}
@@ -2054,6 +2189,11 @@ document.addEventListener('keydown',e=>{
       playing=false;
       ov.style.display='flex';
       emotePanel.style.display='none';
+      
+      // Actualizar mensaje de conexión para evitar duplicados
+      if(currentRoom&&networkSocket&&networkSocket.readyState===WebSocket.OPEN){
+        connectionUI.textContent='⚠️ Ya estás conectado a la sala '+currentRoom+'. No vuelvas a unirte o crearás duplicados.';
+      }
     }
   }
   if(e.code==='KeyL'){lucesOn=!lucesOn;msg(lucesOn?'Luces encendidas':'Luces apagadas');}
@@ -2428,7 +2568,14 @@ function loop(){
     }
   }
   
-  ren.render(scene,cam);requestAnimationFrame(loop);
+  ren.render(scene,cam);
+  
+  // Renderizar previsualización de avatar si el overlay está visible
+  if(ov.style.display==='flex'){
+    renderPreview();
+  }
+  
+  requestAnimationFrame(loop);
 }
 
 // ============================================
