@@ -1633,6 +1633,12 @@ let avatar=crearAvatar(playerOptions);scene.add(avatar);avatar.visible=false;ava
 // SISTEMA DE PREVISUALIZACIÓN DE AVATAR
 // ============================================
 const previewCanvas=document.getElementById('previewCanvas');
+if(!previewCanvas){
+  console.error('❌ ERROR: No se encontró el elemento previewCanvas en el DOM');
+}else{
+  console.log('✅ Canvas de preview encontrado:',previewCanvas);
+}
+
 const previewScene=new T.Scene();
 previewScene.background=new T.Color(0x1a2a40);
 
@@ -1643,6 +1649,7 @@ previewCam.lookAt(0,1.3,0);
 const previewRenderer=new T.WebGLRenderer({canvas:previewCanvas,antialias:true,alpha:false});
 previewRenderer.setSize(320,400);
 previewRenderer.setPixelRatio(Math.min(devicePixelRatio,2));
+console.log('✅ Renderer de preview creado - Tamaño:',previewRenderer.domElement.width,'x',previewRenderer.domElement.height);
 
 // Iluminación para la previsualización
 const previewLight1=new T.DirectionalLight(0xffffff,0.8);
