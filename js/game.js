@@ -1145,6 +1145,13 @@ const peliculasDisponibles=[
     url:'/videos/cortometraje_5.mp4',
     duracion:'~15:00',
     descripcion:'Cortometraje - 48.21 MB'
+  },
+  {
+    id:'corto6',
+    titulo:'Cortometraje 6',
+    url:'/videos/cortometraje_6.mp4',
+    duracion:'~10:00',
+    descripcion:'Cortometraje - Nuevo'
   }
 ];
 
