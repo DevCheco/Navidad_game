@@ -737,6 +737,12 @@ canvas {
   align-items: start !important;
 }
 
+/* Columna izquierda del lobby (preview) */
+#lobby > div:first-child {
+  position: sticky;
+  top: 20px;
+}
+
 /* Grid para los controles (lado derecho) */
 .lobby-controls {
   display: grid;

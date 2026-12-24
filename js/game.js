@@ -1636,12 +1636,12 @@ const previewCanvas=document.getElementById('previewCanvas');
 const previewScene=new T.Scene();
 previewScene.background=new T.Color(0x1a2a40);
 
-const previewCam=new T.PerspectiveCamera(45,200/240,0.1,10);
+const previewCam=new T.PerspectiveCamera(45,320/400,0.1,10);
 previewCam.position.set(0,1.6,3);
 previewCam.lookAt(0,1.3,0);
 
 const previewRenderer=new T.WebGLRenderer({canvas:previewCanvas,antialias:true,alpha:false});
-previewRenderer.setSize(200,240);
+previewRenderer.setSize(320,400);
 previewRenderer.setPixelRatio(Math.min(devicePixelRatio,2));
 
 // Iluminación para la previsualización
