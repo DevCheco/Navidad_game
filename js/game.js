@@ -437,19 +437,20 @@ makeDoor('bathroom','baño',2,-5,'z',DOOR_W);
   const letreroGeometry = new T.PlaneGeometry(4, 1);
   const letreroMaterial = new T.MeshBasicMaterial({
     map: texture,
-    side: T.DoubleSide,
+    side: T.FrontSide, // Solo el frente
     transparent: false
   });
   
   const letrero = new T.Mesh(letreroGeometry, letreroMaterial);
   
-  // Posicionar encima de la puerta de entrada
-  // La puerta está en x=6, z=12
-  letrero.position.set(6, 3.5, 11.9); // Justo encima de la puerta, pegado a la pared exterior
-  letrero.rotation.y = 0; // Mirando hacia adentro (sur)
+  // Posicionar AFUERA de la puerta de entrada
+  // La puerta está en x=6, z=12 (pared norte)
+  // Colocar el letrero en la parte exterior (z > 12)
+  letrero.position.set(6, 3.5, 12.1); // Afuera de la casa
+  letrero.rotation.y = 0; // Sin rotación - el frente del plano mira hacia -Z (sur/hacia la casa)
   
   scene.add(letrero);
-  console.log('🏠 Letrero de bienvenida agregado en la entrada');
+  console.log('🏠 Letrero de bienvenida agregado AFUERA de la entrada');
 })();
 
 // VENTANA GRANDE OESTE CON VISTA A LA NIEVE
