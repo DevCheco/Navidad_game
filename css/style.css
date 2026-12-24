@@ -665,8 +665,8 @@ canvas {
 /* --- Previsualización de Avatar --- */
 #avatarPreview {
   position: relative;
-  width: 200px;
-  height: 240px;
+  width: 100%;
+  height: 400px;
   margin: 0 auto 20px;
   background: linear-gradient(135deg, rgba(20, 30, 50, 0.8) 0%, rgba(10, 15, 25, 0.9) 100%);
   border: 3px solid #d4a042;
@@ -688,15 +688,100 @@ canvas {
 
 .preview-label {
   position: absolute;
-  bottom: 8px;
+  bottom: 12px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(0, 0, 0, 0.7);
+  background: rgba(0, 0, 0, 0.8);
   color: #ffd700;
-  padding: 4px 12px;
-  border-radius: 12px;
-  font-size: 12px;
+  padding: 8px 16px;
+  border-radius: 15px;
+  font-size: 14px;
   font-weight: bold;
   pointer-events: none;
   text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+  letter-spacing: 0.5px;
+}
+
+/* REDISEÑO DEL LOBBY - LAYOUT HORIZONTAL */
+#lobby {
+  display: grid !important;
+  grid-template-columns: 320px 1fr !important;
+  gap: 30px !important;
+  max-width: 1300px !important;
+  width: 95% !important;
+  margin-top: 20px !important;
+  align-items: start !important;
+}
+
+/* Grid para los controles (lado derecho) */
+.lobby-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  align-content: start;
+}
+
+#lobby label {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 6px !important;
+  padding: 12px 14px !important;
+}
+
+#lobby label strong {
+  color: #d4a042;
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 2px;
+}
+
+#lobby input,
+#lobby select {
+  width: 100% !important;
+  padding: 8px !important;
+}
+
+#lobby input[type="color"] {
+  width: 100% !important;
+  height: 45px !important;
+  cursor: pointer;
+}
+
+#lobby button {
+  padding: 12px 20px !important;
+  font-size: 1rem !important;
+  transition: all 0.2s;
+  margin-top: 5px;
+}
+
+#lobby button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(245, 197, 66, 0.4);
+}
+
+.lobby-section-title {
+  grid-column: 1 / -1;
+  color: #ffd700;
+  font-weight: bold;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin: 15px 0 5px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #d4a042;
+}
+
+.lobby-full-width {
+  grid-column: 1 / -1;
+}
+
+#connection {
+  grid-column: 1 / -1 !important;
+  text-align: center;
+  padding: 12px !important;
+  background: rgba(23, 38, 58, 0.6) !important;
+  border-radius: 8px !important;
+  margin-top: 10px;
 }

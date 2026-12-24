@@ -55,73 +55,96 @@
       <b>8</b> elegir regalo, apunta a una superficie cerca del árbol y haz clic · <b>1–8</b> objetos · <b>L</b> luces · <b>M</b> música · <b>T</b> chat de voz · <b>Enter</b> chat · <b>Esc</b> pausa
     </p>
     <div id="lobby">
-      <!-- Previsualización 3D del personaje -->
-      <div id="avatarPreview">
-        <canvas id="previewCanvas"></canvas>
-        <div class="preview-label">Tu personaje</div>
+      <!-- COLUMNA IZQUIERDA: Preview del personaje -->
+      <div>
+        <div id="avatarPreview">
+          <canvas id="previewCanvas"></canvas>
+          <div class="preview-label">Tu personaje</div>
+        </div>
       </div>
       
-      <label>Nombre <input id="playerName" maxlength="18" value="Jugador"></label>
-      <label>Personaje
-        <select id="avatarGender">
-          <option value="female">Mujer</option>
-          <option value="male">Hombre</option>
-        </select>
-      </label>
-      <div class="lobby-sep">Arma tu look</div>
-      <label>Camisa
-        <select id="shirtStyle">
-          <option value="lisa">Lisa</option>
-          <option value="rayas">A rayas</option>
-          <option value="sudadera">Sudadera</option>
-        </select>
-      </label>
-      <label>Color camisa <input id="shirtColor" type="color" value="#3a7bd6"></label>
-      <label>Pantalón
-        <select id="pantsStyle">
-          <option value="largo">Largo</option>
-          <option value="corto">Corto</option>
-          <option value="falda">Falda</option>
-        </select>
-      </label>
-      <label>Color pantalón <input id="pantsColor" type="color" value="#303b4b"></label>
-      <label>Zapatos
-        <select id="shoeStyle">
-          <option value="clasico">Clásicos</option>
-          <option value="botas">Botas</option>
-          <option value="deportivo">Deportivos</option>
-        </select>
-      </label>
-      <label>Color zapatos <input id="shoeColor" type="color" value="#252321"></label>
-      <label>Gafas
-        <select id="glasses">
-          <option value="ninguna">Ninguna</option>
-          <option value="redondas">Redondas</option>
-          <option value="sol">De sol</option>
-          <option value="cuadradas">Cuadradas</option>
-        </select>
-      </label>
-      <label>Gorro
-        <select id="avatarHat">
-          <option value="red">Navideño</option>
-          <option value="gold">Dorado</option>
-          <option value="none">Sin gorro</option>
-        </select>
-      </label>
-      <label>Bufanda
-        <select id="scarf">
-          <option value="ninguna">Ninguna</option>
-          <option value="roja">Roja</option>
-          <option value="verde">Verde</option>
-        </select>
-      </label>
-      <label>Sala <input id="roomCode" maxlength="6" placeholder="Código"></label>
-      <button id="createRoom">Crear sala</button>
-      <button id="joinRoom" class="secondary">Unirse</button>
-      <button id="offlineStart" class="secondary">Continuar / practicar</button>
-      <button id="resumeGame" class="secondary" style="display:none;">Reanudar juego</button>
-      <button id="leaveRoom" class="secondary" style="display:none;">Salir de la sala</button>
-      <div id="connection" role="status">Crea una sala para jugar en línea con otras personas.</div>
+      <!-- COLUMNA DERECHA: Controles de personalización -->
+      <div class="lobby-controls">
+        <label class="lobby-full-width"><strong>Nombre</strong><input id="playerName" maxlength="18" value="Jugador"></label>
+        
+        <label><strong>Género</strong>
+          <select id="avatarGender">
+            <option value="female">Mujer</option>
+            <option value="male">Hombre</option>
+          </select>
+        </label>
+        
+        <label><strong>Gorro</strong>
+          <select id="avatarHat">
+            <option value="red">Navideño</option>
+            <option value="gold">Dorado</option>
+            <option value="none">Sin gorro</option>
+          </select>
+        </label>
+        
+        <div class="lobby-section-title">Ropa</div>
+        
+        <label><strong>Estilo camisa</strong>
+          <select id="shirtStyle">
+            <option value="lisa">Lisa</option>
+            <option value="rayas">A rayas</option>
+            <option value="sudadera">Sudadera</option>
+          </select>
+        </label>
+        
+        <label><strong>Color camisa</strong><input id="shirtColor" type="color" value="#3a7bd6"></label>
+        
+        <label><strong>Estilo pantalón</strong>
+          <select id="pantsStyle">
+            <option value="largo">Largo</option>
+            <option value="corto">Corto</option>
+            <option value="falda">Falda</option>
+          </select>
+        </label>
+        
+        <label><strong>Color pantalón</strong><input id="pantsColor" type="color" value="#303b4b"></label>
+        
+        <label><strong>Estilo zapatos</strong>
+          <select id="shoeStyle">
+            <option value="clasico">Clásicos</option>
+            <option value="botas">Botas</option>
+            <option value="deportivo">Deportivos</option>
+          </select>
+        </label>
+        
+        <label><strong>Color zapatos</strong><input id="shoeColor" type="color" value="#252321"></label>
+        
+        <div class="lobby-section-title">Accesorios</div>
+        
+        <label><strong>Gafas</strong>
+          <select id="glasses">
+            <option value="ninguna">Ninguna</option>
+            <option value="redondas">Redondas</option>
+            <option value="sol">De sol</option>
+            <option value="cuadradas">Cuadradas</option>
+          </select>
+        </label>
+        
+        <label><strong>Bufanda</strong>
+          <select id="scarf">
+            <option value="ninguna">Ninguna</option>
+            <option value="roja">Roja</option>
+            <option value="verde">Verde</option>
+          </select>
+        </label>
+        
+        <div class="lobby-section-title">Conexión</div>
+        
+        <label class="lobby-full-width"><strong>Código de sala</strong><input id="roomCode" maxlength="6" placeholder="ABCD5"></label>
+        
+        <button id="createRoom">🎮 Crear sala</button>
+        <button id="joinRoom" class="secondary">👥 Unirse</button>
+        <button id="offlineStart" class="secondary lobby-full-width">🏠 Continuar / Practicar</button>
+        <button id="resumeGame" class="secondary lobby-full-width" style="display:none;">▶️ Reanudar juego</button>
+        <button id="leaveRoom" class="secondary lobby-full-width" style="display:none;">🚪 Salir de la sala</button>
+        
+        <div id="connection" role="status">Crea una sala para jugar en línea con otras personas.</div>
+      </div>
     </div>
   </div>
 
