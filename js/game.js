@@ -1435,6 +1435,182 @@ chairPositions.forEach((pos,idx)=>{
   interactables.push(silla);
 });
 
+// ============================================
+// CENA NAVIDEÑA EN LA MESA
+// ============================================
+(function crearCenaNavideña(){
+  const cenaGroup=new T.Group();
+  cenaGroup.position.set(7,0.75,8); // Sobre la mesa
+  scene.add(cenaGroup);
+  
+  // PAVO ASADO en el centro
+  const pavo=new T.Group();
+  pavo.position.set(0,0.15,0);
+  
+  // Cuerpo del pavo
+  const pavoBody=new T.Mesh(
+    new T.SphereGeometry(0.25,16,12),
+    mat(0xd4a574,{roughness:0.4})
+  );
+  pavoBody.scale.set(1,0.7,1.2);
+  pavo.add(pavoBody);
+  
+  // Patas del pavo
+  for(let i of [-0.15,0.15]){
+    const leg=new T.Mesh(
+      new T.CylinderGeometry(0.02,0.03,0.12,8),
+      mat(0xc49563,{roughness:0.6})
+    );
+    leg.position.set(i,-0.17,0.08);
+    pavo.add(leg);
+  }
+  
+  // Bandeja dorada
+  const bandeja=new T.Mesh(
+    new T.CylinderGeometry(0.35,0.37,0.03,32),
+    mat(0xd4a042,{roughness:0.3,metalness:0.6})
+  );
+  bandeja.position.set(0,-0.02,0);
+  pavo.add(bandeja);
+  
+  cenaGroup.add(pavo);
+  
+  // PLATOS en las 4 posiciones
+  const platoPositions=[
+    {x:0,z:-0.5},    // Norte
+    {x:0,z:0.5},     // Sur
+    {x:-0.5,z:0},    // Oeste
+    {x:0.5,z:0}      // Este
+  ];
+  
+  platoPositions.forEach(pos=>{
+    // Plato
+    const plato=new T.Mesh(
+      new T.CylinderGeometry(0.12,0.11,0.02,24),
+      mat(0xf5f5f5,{roughness:0.2})
+    );
+    plato.position.set(pos.x,0.01,pos.z);
+    cenaGroup.add(plato);
+    
+    // Comida en el plato (mezcla de colores navideños)
+    const comida=new T.Mesh(
+      new T.SphereGeometry(0.06,12,8),
+      mat(0xc45530,{roughness:0.6})
+    );
+    comida.scale.set(1.2,0.5,1);
+    comida.position.set(pos.x,0.04,pos.z);
+    cenaGroup.add(comida);
+    
+    // Tenedor
+    const tenedor=new T.Mesh(
+      new T.BoxGeometry(0.01,0.01,0.09),
+      mat(0xc0c0c0,{roughness:0.1,metalness:0.8})
+    );
+    tenedor.position.set(pos.x-0.09,0.01,pos.z);
+    cenaGroup.add(tenedor);
+    
+    // Cuchillo
+    const cuchillo=new T.Mesh(
+      new T.BoxGeometry(0.01,0.01,0.1),
+      mat(0xc0c0c0,{roughness:0.1,metalness:0.8})
+    );
+    cuchillo.position.set(pos.x+0.09,0.01,pos.z);
+    cenaGroup.add(cuchillo);
+  });
+  
+  // COPAS DE VINO
+  platoPositions.forEach(pos=>{
+    const copa=new T.Group();
+    copa.position.set(pos.x+0.08,0,pos.z-0.08);
+    
+    // Copa (cáliz)
+    const caliz=new T.Mesh(
+      new T.CylinderGeometry(0.03,0.02,0.08,16),
+      new T.MeshStandardMaterial({
+        color:0xffcccc,
+        transparent:true,
+        opacity:0.7,
+        roughness:0.1
+      })
+    );
+    caliz.position.y=0.08;
+    copa.add(caliz);
+    
+    // Vino dentro
+    const vino=new T.Mesh(
+      new T.CylinderGeometry(0.025,0.022,0.05,16),
+      mat(0x8b0000,{roughness:0.3})
+    );
+    vino.position.y=0.07;
+    copa.add(vino);
+    
+    // Tallo
+    const tallo=new T.Mesh(
+      new T.CylinderGeometry(0.008,0.008,0.05,8),
+      mat(0xcccccc,{roughness:0.1})
+    );
+    tallo.position.y=0.025;
+    copa.add(tallo);
+    
+    // Base
+    const base=new T.Mesh(
+      new T.CylinderGeometry(0.025,0.025,0.005,16),
+      mat(0xcccccc,{roughness:0.1})
+    );
+    base.position.y=0.0025;
+    copa.add(base);
+    
+    cenaGroup.add(copa);
+  });
+  
+  // VELAS navideñas decorativas (3 velas rojas)
+  for(let i=0;i<3;i++){
+    const velaPos=[
+      {x:-0.25,z:-0.25},
+      {x:0.3,z:-0.2},
+      {x:-0.2,z:0.3}
+    ][i];
+    
+    // Vela
+    const vela=new T.Mesh(
+      new T.CylinderGeometry(0.02,0.022,0.12,12),
+      mat(0xcc2222,{roughness:0.4})
+    );
+    vela.position.set(velaPos.x,0.06,velaPos.z);
+    cenaGroup.add(vela);
+    
+    // Mecha negra
+    const mecha=new T.Mesh(
+      new T.CylinderGeometry(0.003,0.003,0.015,6),
+      mat(0x1a1a1a,{roughness:0.9})
+    );
+    mecha.position.set(velaPos.x,0.13,velaPos.z);
+    cenaGroup.add(mecha);
+    
+    // Llama de la vela
+    const llama=new T.PointLight(0xffaa33,0.5,1.5);
+    llama.position.set(velaPos.x,0.14,velaPos.z);
+    cenaGroup.add(llama);
+    
+    const llamaSprite=new T.Mesh(
+      new T.SphereGeometry(0.015,8,8),
+      new T.MeshBasicMaterial({color:0xffdd44})
+    );
+    llamaSprite.position.copy(llama.position);
+    cenaGroup.add(llamaSprite);
+  }
+  
+  // Marcar todos los objetos de la cena como NO interactuables
+  // Esto permite que el raycast "atraviese" la comida y detecte las sillas debajo
+  cenaGroup.traverse((obj)=>{
+    if(obj.isMesh){
+      obj.userData.ignorarRaycast=true;
+    }
+  });
+  
+  console.log('🍽️ Cena navideña agregada a la mesa del comedor');
+})();
+
 console.log('🪑 Muebles interactivos agregados: sofá, chimenea, TV, mesa con 4 sillas');
 const tub=new T.Mesh(new T.BoxGeometry(3,.62,1.5),mat(0xe6e8e5,{roughness:.35}));tub.position.set(1.9,.31,-9.2);scene.add(tub);addFurnitureSolid(1.9,-9.2,1.5,.75,.62);floorTargets.push(tub);cameraBlockers.push(tub);
 const tubWell=new T.Mesh(new T.BoxGeometry(2.55,.12,1.08),mat(0xb9c9cc,{roughness:.25}));tubWell.position.set(1.9,.63,-9.2);scene.add(tubWell);
@@ -1521,9 +1697,10 @@ const EMOTES={
   dance:{label:'Bailar',emoji:'💃',key:'G'},
   laugh:{label:'Reír',emoji:'😂',key:'H'},
   kiss:{label:'Beso',emoji:'😘',key:'J'},
-  wave:{label:'Saludar',emoji:'👋',key:'K'}
+  wave:{label:'Saludar',emoji:'👋',key:'K'},
+  eat:{label:'Comer',emoji:'🍽️',key:'N'}
 };
-const EMOTE_KEYS={KeyG:'dance',KeyH:'laugh',KeyJ:'kiss',KeyK:'wave'};
+const EMOTE_KEYS={KeyG:'dance',KeyH:'laugh',KeyJ:'kiss',KeyK:'wave',KeyN:'eat'};
 // Personaje estilo Roblox: cuerpo por bloques, manos visibles y look configurable
 function crearAvatar(opciones){
   const o=Object.assign({name:'Jugador',gender:'female',hat:'red',shirtColor:0x3a7bd6,shirtStyle:'lisa',pantsColor:0x303b4b,pantsStyle:'largo',shoeColor:0x252321,shoeStyle:'clasico',glasses:'ninguna',scarf:'ninguna'},opciones||{});
@@ -1615,10 +1792,50 @@ function crearAvatar(opciones){
     const pie=new T.Mesh(new T.BoxGeometry(.22,altoZapato,.32),zapato);pie.position.set(0,pielBottom-altoZapato/2,-.04);pierna.add(pie);
     if(o.shoeStyle==='deportivo'){const suela=new T.Mesh(new T.BoxGeometry(.23,.05,.33),mat(0xf5f0e6));suela.position.set(0,-.695,-.04);pierna.add(suela);}
     piernas.push(pierna);
-    const brazo=new T.Group();brazo.position.set(lado*(ancho/2+.1),1.36,0);root.add(brazo);
-    const manga=new T.Mesh(new T.BoxGeometry(o.shirtStyle==='sudadera'?.18:.16,.44,.2),ropa);manga.position.y=-.2;brazo.add(manga);
-    const antebrazo=new T.Mesh(new T.BoxGeometry(.15,.14,.18),piel);antebrazo.position.y=-.46;brazo.add(antebrazo);
-    const mano=new T.Mesh(new T.BoxGeometry(.18,.16,.2),piel);mano.position.y=-.6;brazo.add(mano);
+    
+    // CREACIÓN DEL BRAZO CON ARTICULACIÓN DE CODO
+    const brazo = new T.Group();
+    
+    // Posición del hombro
+    brazo.position.set(lado * (ancho / 2 + 0.1), 1.36, 0);
+    
+    // Guardar orientación del brazo
+    brazo.userData.lado = lado;
+    
+    // Manga (brazo superior)
+    const manga = new T.Mesh(
+      new T.BoxGeometry(o.shirtStyle==='sudadera'?.18:.16, 0.44, 0.2),
+      ropa
+    );
+    manga.position.y = -0.2;
+    brazo.add(manga);
+    
+    // Articulación del codo
+    const codo = new T.Group();
+    codo.position.y = -0.42;
+    brazo.add(codo);
+    
+    // Antebrazo
+    const antebrazo = new T.Mesh(
+      new T.BoxGeometry(0.15, 0.22, 0.18),
+      piel
+    );
+    antebrazo.position.y = -0.11;
+    codo.add(antebrazo);
+    
+    // Mano
+    const mano = new T.Mesh(
+      new T.BoxGeometry(0.18, 0.16, 0.2),
+      piel
+    );
+    mano.position.y = -0.28;
+    codo.add(mano);
+    
+    // Guardar referencia al codo
+    brazo.userData.codo = codo;
+    
+    // Agregar brazo al personaje
+    root.add(brazo);
     brazos.push(brazo);
   }
   if(o.pantsStyle==='falda'){
@@ -1643,21 +1860,36 @@ function animarAvatar(personaje,tiempo,activo){
   if(emote&&!emoteActive)personaje.userData.emote=null;
   limbs.emoteIcon.visible=emoteActive;
   limbs.body.rotation.set(0,0,0);limbs.head.rotation.set(0,0,0);
-  limbs.arms.forEach((arm,index)=>{arm.rotation.set(0,0,index===0?-.08:.08);});
+  limbs.arms.forEach((arm, index) => {
+  arm.rotation.set(0, 0, 0);
+
+  if (arm.userData.codo) {
+    arm.userData.codo.rotation.set(0, 0, 0);
+  }
+});
   
   // Si está sentado, aplicar postura de sentado
   if(personaje.userData.sentado){
     limbs.legs[0].rotation.x=1.57; // Piernas a 90° (sentado)
     limbs.legs[1].rotation.x=1.57;
-    limbs.arms[0].rotation.x=0.5; // Brazos descansando sobre las piernas
-    limbs.arms[1].rotation.x=0.5;
     limbs.body.rotation.x=-0.1; // Inclinar ligeramente el torso hacia adelante
-    return; // No aplicar otras animaciones cuando está sentado
+    
+    // Si NO hay emote activo, brazos descansan sobre las piernas
+    if(!emoteActive){
+      limbs.arms[0].rotation.x=0.5;
+      limbs.arms[1].rotation.x=0.5;
+      limbs.arms[0].rotation.z=0;
+      limbs.arms[1].rotation.z=0;
+      return; // Solo salir si no hay emote
+    }
+    // Si hay emote activo, continuar para aplicar la animación del emote
+  }else{
+    // Solo aplicar swing de caminar si NO está sentado y NO hay emote
+    const swing=activo?Math.sin(tiempo*8)*.42:0;
+    limbs.arms[0].rotation.x=swing;limbs.arms[1].rotation.x=-swing;
+    limbs.legs[0].rotation.x=-swing;limbs.legs[1].rotation.x=swing;
   }
   
-  const swing=activo?Math.sin(tiempo*8)*.42:0;
-  limbs.arms[0].rotation.x=swing;limbs.arms[1].rotation.x=-swing;
-  limbs.legs[0].rotation.x=-swing;limbs.legs[1].rotation.x=swing;
   if(!emoteActive)return;
   const beat=Math.sin(elapsed*10),pulse=Math.sin(elapsed*16);
   if(emote.type==='dance'){
@@ -1680,6 +1912,33 @@ function animarAvatar(personaje,tiempo,activo){
     limbs.arms[1].rotation.z=1.48+beat*.16;  // Positivo para brazo adelante
     limbs.arms[1].rotation.x=-.15;
     limbs.arms[0].rotation.x=0;
+  }else if(emote.type === 'eat') {
+    const eatCycle = Math.sin(elapsed * 8);
+    const movimiento = Math.abs(eatCycle);
+
+    limbs.arms.forEach((arm, index) => {
+      // Identificar lado del brazo
+      const lado = arm.userData.lado ?? (index === 0 ? -1 : 1);
+
+      // Levantar el brazo hacia la boca
+      arm.rotation.z = -lado * (2.05 + movimiento * 0.08);
+
+      // Acercar el brazo hacia el frente
+      arm.rotation.x = -0.25;
+
+      // Flexionar el codo para subir la mano
+      const codo = arm.userData.codo;
+      if (codo) {
+        codo.rotation.z = -lado * (0.65 + movimiento * 0.12);
+        codo.rotation.x = -0.15;
+      }
+    });
+
+    // Cabeza inclinada hacia la comida
+    limbs.head.rotation.x = -0.20 + movimiento * 0.06;
+
+    // Movimiento suave del torso
+    limbs.body.rotation.x = -0.05 + eatCycle * 0.025;
   }
 }
 function mostrarEmote(personaje,type,startedAt=clock.elapsedTime){
@@ -2341,9 +2600,20 @@ function apunta(obj,max=8){
   ray.far=max;scene.updateMatrixWorld(true);cam.updateMatrixWorld(true);
   ray.setFromCamera(locked?{x:0,y:0}:aim,cam);
   const hits=ray.intersectObjects(obj,true);
-  if(!hits.length)return hits;
+  
+  // Filtrar objetos marcados como ignorarRaycast (como la comida en la mesa)
+  const hitsValidos=hits.filter(hit=>{
+    let o=hit.object;
+    while(o){
+      if(o.userData.ignorarRaycast)return false;
+      o=o.parent;
+    }
+    return true;
+  });
+  
+  if(!hitsValidos.length)return hitsValidos;
   const blocker=ray.intersectObjects(cameraBlockers,true)[0];
-  return blocker&&blocker.distance<hits[0].distance?[]:hits;
+  return blocker&&blocker.distance<hitsValidos[0].distance?[]:hitsValidos;
 }
 function rootInteractivo(hit){
   let o=hit.object;while(!interactables.includes(o))o=o.parent;return o;
