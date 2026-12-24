@@ -385,6 +385,73 @@ makeDoor('west-bedroom','dormitorio oeste',-4,-2.5,'x',DOOR_W);
 makeDoor('east-bedroom','dormitorio este',4,-2.5,'x',DOOR_W);
 makeDoor('bathroom','baño',2,-5,'z',DOOR_W);
 
+// ============================================
+// LETRERO DE BIENVENIDA EN LA ENTRADA
+// ============================================
+(function crearLetreroEntrada(){
+  // Crear canvas para el texto
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  
+  // Fondo del letrero - madera oscura con borde
+  ctx.fillStyle = '#2a1810';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  
+  // Borde dorado
+  ctx.strokeStyle = '#d4a042';
+  ctx.lineWidth = 12;
+  ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+  
+  // Texto principal
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  
+  // Sombra del texto
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+  ctx.shadowBlur = 8;
+  ctx.shadowOffsetX = 3;
+  ctx.shadowOffsetY = 3;
+  
+  // Texto "BIENVENIDOS"
+  ctx.font = 'bold 72px Georgia, serif';
+  ctx.fillStyle = '#ffd700';
+  ctx.fillText('BIENVENIDOS', canvas.width / 2, 80);
+  
+  // Texto "A LA CASA DE"
+  ctx.font = '42px Georgia, serif';
+  ctx.fillStyle = '#f5c542';
+  ctx.fillText('A LA CASA DE', canvas.width / 2, 140);
+  
+  // Texto "INGETOM" - más grande y destacado
+  ctx.font = 'bold 86px Georgia, serif';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText('INGETOM', canvas.width / 2, 200);
+  
+  // Crear textura desde el canvas
+  const texture = new T.CanvasTexture(canvas);
+  texture.needsUpdate = true;
+  
+  // Crear el letrero como un plano
+  const letreroGeometry = new T.PlaneGeometry(4, 1);
+  const letreroMaterial = new T.MeshBasicMaterial({
+    map: texture,
+    side: T.DoubleSide,
+    transparent: false
+  });
+  
+  const letrero = new T.Mesh(letreroGeometry, letreroMaterial);
+  
+  // Posicionar encima de la puerta de entrada
+  // La puerta está en x=6, z=12
+  letrero.position.set(6, 3.5, 11.9); // Justo encima de la puerta, pegado a la pared exterior
+  letrero.rotation.y = 0; // Mirando hacia adentro (sur)
+  
+  scene.add(letrero);
+  console.log('🏠 Letrero de bienvenida agregado en la entrada');
+})();
+
 // VENTANA GRANDE OESTE CON VISTA A LA NIEVE
 // Vidrio de la ventana
 const windowGlass=new T.Mesh(new T.PlaneGeometry(5.5,2.8),new T.MeshBasicMaterial({color:0x172b48}));
