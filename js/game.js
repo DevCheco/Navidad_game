@@ -1666,13 +1666,14 @@ previewScene.add(previewAmbient);
 // Avatar de previsualización
 let previewAvatar=crearAvatar(playerOptions);
 previewAvatar.position.set(0,0,0);
+previewAvatar.rotation.y=Math.PI; // Iniciar mirando hacia adelante (180 grados)
 previewScene.add(previewAvatar);
 console.log('✅ Avatar agregado a la escena de preview');
 
 // Variables para rotación con mouse
 let previewRotating=false;
 let previewLastX=0;
-let previewRotation=0;
+let previewRotation=Math.PI; // Iniciar en PI para que esté de frente
 
 previewCanvas.addEventListener('mousedown',(e)=>{
   previewRotating=true;
@@ -1697,8 +1698,11 @@ function actualizarPreviewAvatar(){
   previewScene.remove(previewAvatar);
   previewAvatar=crearAvatar(playerOptions);
   previewAvatar.position.set(0,0,0);
+  previewAvatar.rotation.y=previewRotation; // Mantener la rotación actual
   previewScene.add(previewAvatar);
   console.log('🎨 Preview actualizado');
+  // Forzar un render inmediato
+  renderPreview();
 }
 
 // Renderizar previsualización en loop
