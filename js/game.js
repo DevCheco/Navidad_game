@@ -159,6 +159,94 @@ function createWoodFloorTexture(){
 const woodFloorTexture=createWoodFloorTexture();
 const floor=new T.Mesh(new T.PlaneGeometry(28,24),new T.MeshStandardMaterial({map:woodFloorTexture,roughness:.35,metalness:0.1}));floor.rotation.x=-Math.PI/2;scene.add(floor);floorTargets.push(floor);
 const patio=new T.Mesh(new T.PlaneGeometry(14,9),new T.MeshStandardMaterial({map:woodFloorTexture,roughness:.35,metalness:0.1}));patio.rotation.x=-Math.PI/2;patio.position.set(6,.005,16.5);scene.add(patio);floorTargets.push(patio);
+
+// ============================================
+// JARDÍN EXTERIOR ALREDEDOR DE LA CASA
+// ============================================
+(function crearJardinExterior(){
+  // Césped grande alrededor de toda la casa
+  const grassTexture = new T.CanvasTexture((() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+    
+    // Color base del césped
+    ctx.fillStyle = '#2d5016';
+    ctx.fillRect(0, 0, 512, 512);
+    
+    // Agregar variación de textura (briznas de hierba)
+    for(let i = 0; i < 3000; i++){
+      const x = Math.random() * 512;
+      const y = Math.random() * 512;
+      const shade = Math.random() * 50 + 30;
+      ctx.fillStyle = `rgb(${shade}, ${shade + 30}, ${shade - 10})`;
+      ctx.fillRect(x, y, 2, 3);
+    }
+    
+    return canvas;
+  })());
+  grassTexture.wrapS = grassTexture.wrapT = T.RepeatWrapping;
+  grassTexture.repeat.set(8, 8);
+  
+  // Césped grande (60x60 metros)
+  const grass = new T.Mesh(
+    new T.PlaneGeometry(60, 60),
+    new T.MeshStandardMaterial({
+      map: grassTexture,
+      roughness: 0.9,
+      metalness: 0
+    })
+  );
+  grass.rotation.x = -Math.PI / 2;
+  grass.position.y = -0.02; // Ligeramente debajo del piso de madera
+  scene.add(grass);
+  floorTargets.push(grass);
+  
+  // Camino de piedra desde la puerta hacia adelante
+  const pathTexture = new T.CanvasTexture((() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+    
+    // Fondo gris claro
+    ctx.fillStyle = '#b8b8b2';
+    ctx.fillRect(0, 0, 256, 256);
+    
+    // Piedras irregulares
+    for(let i = 0; i < 20; i++){
+      const x = Math.random() * 256;
+      const y = Math.random() * 256;
+      const size = Math.random() * 40 + 20;
+      ctx.fillStyle = `rgb(${150 + Math.random() * 50}, ${150 + Math.random() * 50}, ${150 + Math.random() * 50})`;
+      ctx.beginPath();
+      ctx.arc(x, y, size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    
+    return canvas;
+  })());
+  pathTexture.wrapS = pathTexture.wrapT = T.RepeatWrapping;
+  pathTexture.repeat.set(2, 4);
+  
+  // Camino de entrada (desde puerta hacia afuera)
+  const path = new T.Mesh(
+    new T.PlaneGeometry(3, 10),
+    new T.MeshStandardMaterial({
+      map: pathTexture,
+      roughness: 0.8,
+      metalness: 0
+    })
+  );
+  path.rotation.x = -Math.PI / 2;
+  path.position.set(6, -0.01, 17);
+  scene.add(path);
+  floorTargets.push(path);
+  
+  console.log('🌳 Jardín exterior creado alrededor de la casa');
+})();
+
 function parcheSuelo(w,d,x,z,color){
   const m=new T.Mesh(new T.PlaneGeometry(w,d),mat(color,{roughness:.8}));m.rotation.x=-Math.PI/2;m.position.set(x,.008,z);scene.add(m);floorTargets.push(m);
 }
@@ -451,6 +539,83 @@ makeDoor('bathroom','baño',2,-5,'z',DOOR_W);
   
   scene.add(letrero);
   console.log('🏠 Letrero de bienvenida agregado AFUERA de la entrada');
+})();
+
+// ============================================
+// FAROLES EXTERIORES EN LA ENTRADA
+// ============================================
+(function crearFaroles(){
+  // Función para crear un farol de pared
+  function crearFarol(x, z, rotY){
+    const farolGroup = new T.Group();
+    farolGroup.position.set(x, 2.8, z);
+    farolGroup.rotation.y = rotY;
+    
+    // Soporte de pared (brazo del farol)
+    const brazo = new T.Mesh(
+      new T.BoxGeometry(0.08, 0.08, 0.3),
+      mat(0x2a2a2a, {roughness: 0.3, metalness: 0.7})
+    );
+    brazo.position.z = 0.15;
+    farolGroup.add(brazo);
+    
+    // Base del farol
+    const base = new T.Mesh(
+      new T.CylinderGeometry(0.1, 0.12, 0.08, 8),
+      mat(0x2a2a2a, {roughness: 0.3, metalness: 0.7})
+    );
+    base.position.set(0, -0.3, 0.3);
+    farolGroup.add(base);
+    
+    // Cristal del farol (cúpula)
+    const cristal = new T.Mesh(
+      new T.CylinderGeometry(0.12, 0.12, 0.4, 8, 1, true),
+      new T.MeshStandardMaterial({
+        color: 0xfff4e0,
+        transparent: true,
+        opacity: 0.4,
+        roughness: 0.1,
+        emissive: 0xffaa44,
+        emissiveIntensity: 0.3
+      })
+    );
+    cristal.position.set(0, -0.3, 0.3);
+    farolGroup.add(cristal);
+    
+    // Tapa superior del farol
+    const tapa = new T.Mesh(
+      new T.ConeGeometry(0.14, 0.12, 8),
+      mat(0x2a2a2a, {roughness: 0.3, metalness: 0.7})
+    );
+    tapa.position.set(0, -0.08, 0.3);
+    farolGroup.add(tapa);
+    
+    // Luz del farol (cálida, amarilla)
+    const luz = new T.PointLight(0xffaa44, 1.5, 8);
+    luz.position.set(0, -0.3, 0.3);
+    luz.castShadow = false;
+    farolGroup.add(luz);
+    
+    // Esfera luminosa interna (simula bombilla)
+    const bombilla = new T.Mesh(
+      new T.SphereGeometry(0.06, 8, 8),
+      new T.MeshBasicMaterial({color: 0xffdd88})
+    );
+    bombilla.position.set(0, -0.3, 0.3);
+    farolGroup.add(bombilla);
+    
+    return farolGroup;
+  }
+  
+  // Farol izquierdo (lado oeste de la puerta)
+  const farolIzq = crearFarol(4.5, 12.05, 0);
+  scene.add(farolIzq);
+  
+  // Farol derecho (lado este de la puerta)
+  const farolDer = crearFarol(7.5, 12.05, 0);
+  scene.add(farolDer);
+  
+  console.log('💡 Faroles exteriores agregados en la entrada');
 })();
 
 // VENTANA GRANDE OESTE CON VISTA A LA NIEVE
@@ -1643,8 +1808,59 @@ interactables.push(espejo);
 console.log('🪞 Espejo agregado en el baño - Presiona E para verte');
 const toilet=new T.Mesh(new T.CylinderGeometry(.24,.3,.42,18),mat(0xf0f0eb,{roughness:.3}));toilet.position.set(-2.2,.21,-7.2);scene.add(toilet);addSolid(-2.2,-7.2,.36,.36);
 const toiletTank=new T.Mesh(new T.BoxGeometry(.52,.65,.25),mat(0xf0f0eb,{roughness:.3}));toiletTank.position.set(-2.2,.33,-7.55);scene.add(toiletTank);
-const snow=[];const sg=new T.SphereGeometry(.03,6,6),sm=new T.MeshBasicMaterial({color:0xffffff});
-for(let i=0;i<60;i++){const s=new T.Mesh(sg,sm);s.position.set(-13.8,1.2+Math.random()*2.8,4.3+Math.random()*5.4);s.userData.v=.2+Math.random()*.4;scene.add(s);snow.push(s);}
+// ============================================
+// SISTEMA DE NIEVE EXTERIOR (NAVIDAD)
+// ============================================
+const snow=[];
+const sg=new T.SphereGeometry(.04,8,8);
+const sm=new T.MeshBasicMaterial({color:0xffffff});
+
+// Función para verificar si una posición está fuera de la casa
+function estaFueraDeCasa(x, z){
+  // Casa interior: x entre -14 y 14, z entre -12 y 12
+  // Si está fuera de estos límites, está en el exterior
+  return x < -14 || x > 14 || z < -12 || z > 12;
+}
+
+// Nieve cayendo SOLO en el jardín exterior (500 copos)
+for(let i=0;i<500;i++){
+  const s=new T.Mesh(sg,sm);
+  
+  // Generar posición inicial FUERA de la casa
+  let x, z;
+  do {
+    x = -25 + Math.random() * 50;  // x: de -25 a 25
+    z = -20 + Math.random() * 50;  // z: de -20 a 30
+  } while (!estaFueraDeCasa(x, z)); // Repetir hasta que esté fuera
+  
+  s.position.set(
+    x,
+    1 + Math.random() * 15,     // y: altura de 1 a 16 metros
+    z
+  );
+  
+  // Velocidad de caída variable
+  s.userData.v = 0.15 + Math.random() * 0.35;
+  
+  // Movimiento horizontal suave (viento)
+  s.userData.drift = (Math.random() - 0.5) * 0.1;
+  
+  scene.add(s);
+  snow.push(s);
+}
+
+// Nieve adicional visible desde la ventana oeste (60 copos FUERA de la casa)
+for(let i=0;i<60;i++){
+  const s=new T.Mesh(sg,sm);
+  // Estos copos están FUERA, visibles por la ventana
+  s.position.set(-16 + Math.random() * -4, 1.2+Math.random()*2.8, 4.3+Math.random()*5.4);
+  s.userData.v=.2+Math.random()*.4;
+  s.userData.drift=0;
+  scene.add(s);
+  snow.push(s);
+}
+
+console.log('❄️ Sistema de nieve navideña activado - 560 copos cayendo SOLO afuera');
 
 // Árbol
 const tree=new T.Group();tree.position.set(-7,0,6);scene.add(tree);
@@ -1859,14 +2075,40 @@ function animarAvatar(personaje,tiempo,activo){
   const elapsed=emote?tiempo-emote.startedAt:0,emoteActive=!!emote&&elapsed<5;
   if(emote&&!emoteActive)personaje.userData.emote=null;
   limbs.emoteIcon.visible=emoteActive;
-  limbs.body.rotation.set(0,0,0);limbs.head.rotation.set(0,0,0);
+  limbs.body.rotation.set(0,0,0);
+  limbs.head.rotation.set(0,0,0);
   limbs.arms.forEach((arm, index) => {
-  arm.rotation.set(0, 0, 0);
+    arm.rotation.set(0, 0, 0);
+    if (arm.userData.codo) {
+      arm.userData.codo.rotation.set(0, 0, 0);
+    }
+  });
 
-  if (arm.userData.codo) {
-    arm.userData.codo.rotation.set(0, 0, 0);
+  // SEGUIMIENTO DE CABEZA CON EL MOUSE (solo si es el avatar del jugador y no hay emote)
+  if(personaje === avatar && !emoteActive && locked){
+    // Rotación vertical de la cabeza (pitch - arriba/abajo)
+    limbs.head.rotation.x = pitch * 0.5;
+    
+    // Rotación horizontal de la cabeza (seguir cambios rápidos del mouse)
+    // Inicializar última rotación si no existe
+    if(!personaje.userData.lastYaw) personaje.userData.lastYaw = yaw;
+    
+    const yawDelta = yaw - personaje.userData.lastYaw;
+    
+    // Acumular rotación de cabeza pero con límites
+    if(!personaje.userData.headYaw) personaje.userData.headYaw = 0;
+    personaje.userData.headYaw += yawDelta * 2; // Multiplicar para que responda más rápido
+    
+    // Decaer la rotación de cabeza hacia 0 (volver al centro)
+    personaje.userData.headYaw *= 0.9;
+    
+    // Limitar la rotación de la cabeza
+    personaje.userData.headYaw = Math.max(-0.78, Math.min(0.78, personaje.userData.headYaw));
+    
+    limbs.head.rotation.y = personaje.userData.headYaw;
+    
+    personaje.userData.lastYaw = yaw;
   }
-});
   
   // Si está sentado, aplicar postura de sentado
   if(personaje.userData.sentado){
@@ -2728,7 +2970,8 @@ function superficieBajo(x,z){
 }
 function bloqueado(x,z,pies=0){
   const radio=.3;
-  if(x<-13.5||x>13.5||z<-11.5||z>20)return true;
+  // Límites ampliados para el jardín exterior (60x60 metros)
+  if(x<-30||x>30||z<-30||z>30)return true;
   if(Math.hypot(x-tree.position.x,z-tree.position.z)<2.15)return true;
   if(wallSolids.some(s=>x>s.minX-radio&&x<s.maxX+radio&&z>s.minZ-radio&&z<s.maxZ+radio))return true;
   if(furnitureSolids.some(s=>pies<s.top-.05&&x>s.minX-radio&&x<s.maxX+radio&&z>s.minZ-radio&&z<s.maxZ+radio))return true;
@@ -2860,9 +3103,10 @@ function loop(){
   }
   doors.forEach(d=>{const target=d.userData.open?d.userData.angle:0;d.rotation.y+=(target-d.rotation.y)*Math.min(1,dt*7);});
   document.getElementById('room').textContent=nombreHabitacion(jugador.x,jugador.z)+(currentRoom?' · Sala '+currentRoom:'');
-  // Posicionar avatar - cuando está sentado, simplemente copiar la posición sin ajustes
+  // Posicionar avatar
   avatar.position.copy(jugador);
-  avatar.rotation.y=yaw;
+  avatar.rotation.y=yaw; // Rotación del avatar completo (necesaria para movimiento)
+  
   animarAvatar(avatar,t,playing&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight));
   
   // Sistema de cámara con 3 modos: primera persona, tercera persona, y selfie
@@ -2911,7 +3155,27 @@ function loop(){
     animarAvatar(other.avatar,t,Math.hypot(dx,dz)>.04);
   }
   items.forEach(o=>{if(o.userData.t==='luz')o.material.opacity=lucesOn?.55+.45*Math.sin(t*3+o.userData.ph):.15;});
-  snow.forEach(s=>{s.position.y-=s.userData.v*dt;if(s.position.y<1.3)s.position.y=3.9;});
+  
+  // Animar nieve (caída + movimiento horizontal por viento)
+  snow.forEach(s=>{
+    s.position.y -= s.userData.v * dt;
+    s.position.x += s.userData.drift * dt;
+    
+    // Reiniciar nieve cuando llega al suelo (SOLO AFUERA de la casa)
+    if(s.position.y < 0){
+      s.position.y = 15 + Math.random() * 5;
+      
+      // Generar nueva posición FUERA de la casa
+      let newX, newZ;
+      do {
+        newX = -25 + Math.random() * 50;
+        newZ = -20 + Math.random() * 50;
+      } while (!(newX < -14 || newX > 14 || newZ < -12 || newZ > 12)); // Fuera de casa
+      
+      s.position.x = newX;
+      s.position.z = newZ;
+    }
+  });
   
   // Animar fuego de chimenea (llamas realistas)
   fireParticles.forEach(p=>{
