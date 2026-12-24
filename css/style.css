@@ -178,13 +178,17 @@ canvas {
 }
 
 #ov h1 {
-  margin: 0 0 10px;
-  font-size: 2rem;
+  margin: 0 0 15px;
+  font-size: 2.5rem;
 }
 
 #ov p {
-  margin: 4px 0;
-  max-width: 520px;
+  margin: 6px 0;
+  max-width: 1200px;
+  line-height: 1.8;
+  font-size: 0.95rem;
+  text-align: center;
+}
   line-height: 1.5;
 }
 
