@@ -1667,6 +1667,7 @@ previewScene.add(previewAmbient);
 let previewAvatar=crearAvatar(playerOptions);
 previewAvatar.position.set(0,0,0);
 previewScene.add(previewAvatar);
+console.log('✅ Avatar agregado a la escena de preview');
 
 // Variables para rotación con mouse
 let previewRotating=false;
@@ -1676,6 +1677,7 @@ let previewRotation=0;
 previewCanvas.addEventListener('mousedown',(e)=>{
   previewRotating=true;
   previewLastX=e.clientX;
+  console.log('🖱️ Mouse down en preview');
 });
 
 document.addEventListener('mouseup',()=>{
@@ -1709,6 +1711,12 @@ function renderPreview(){
   animarAvatar(previewAvatar,clock.elapsedTime,false);
   previewRenderer.render(previewScene,previewCam);
 }
+
+// Hacer un primer render inmediato para asegurar que se muestre
+setTimeout(()=>{
+  renderPreview();
+  console.log('🎬 Primer render de preview ejecutado');
+},100);
 
 console.log('👁️ Sistema de previsualización de avatar inicializado');
 
